@@ -7,9 +7,10 @@ import { highlightTerms } from '../../utils/highlight';
 interface WebResultProps {
   result: SearchResult;
   query?: string;
+  focused?: boolean;
 }
 
-export function WebResult({ result, query }: WebResultProps) {
+export function WebResult({ result, query, focused }: WebResultProps) {
   const linkTarget = getSettings().openInNewTab ? '_blank' : '_self';
   const [faviconError, setFaviconError] = useState(false);
   const domain = (() => {
@@ -25,7 +26,7 @@ export function WebResult({ result, query }: WebResultProps) {
   );
 
   return (
-    <article className="group py-4 first:pt-0">
+    <article className={`group py-4 first:pt-0 ${focused ? 'pl-3 border-l-2 border-[var(--color-blue-600)] bg-[var(--bg-secondary)] -ml-3 rounded-r-lg' : ''}`}>
       <div className="flex items-center gap-2 mb-1">
         {favicon && !faviconError ? (
           <img

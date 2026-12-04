@@ -125,6 +125,58 @@ export function SettingsPage() {
         </section>
 
         <section>
+          <h2 className="text-base font-semibold text-[var(--text-primary)] mb-4">Language & Region</h2>
+          <div className="rounded-xl border border-[var(--border-primary)] bg-[var(--bg-primary)] divide-y divide-[var(--border-primary)]">
+            <div className="p-4 flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-[var(--text-primary)]">Language</p>
+                <p className="text-xs text-[var(--text-tertiary)] mt-0.5">Preferred language for search results</p>
+              </div>
+              <select
+                value={settings.language}
+                onChange={(e) => update('language', e.target.value)}
+                className="px-3 py-1.5 rounded-lg text-sm bg-[var(--bg-secondary)] border border-[var(--border-primary)] text-[var(--text-primary)] outline-none focus:border-[var(--color-blue-500)]"
+              >
+                <option value="en">English</option>
+                <option value="es">Espa&#241;ol</option>
+                <option value="fr">Fran&#231;ais</option>
+                <option value="de">Deutsch</option>
+                <option value="hi">&#2361;&#2367;&#2344;&#2381;&#2342;&#2368;</option>
+                <option value="ja">&#26085;&#26412;&#35486;</option>
+                <option value="zh">&#20013;&#25991;</option>
+                <option value="ko">&#54620;&#44397;&#50612;</option>
+                <option value="pt">Portugu&#234;s</option>
+                <option value="ru">&#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;</option>
+                <option value="ar">&#1575;&#1604;&#1593;&#1585;&#1576;&#1610;&#1577;</option>
+              </select>
+            </div>
+
+            <div className="p-4 flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-[var(--text-primary)]">Region</p>
+                <p className="text-xs text-[var(--text-tertiary)] mt-0.5">Localize results to a region</p>
+              </div>
+              <select
+                value={settings.region}
+                onChange={(e) => update('region', e.target.value)}
+                className="px-3 py-1.5 rounded-lg text-sm bg-[var(--bg-secondary)] border border-[var(--border-primary)] text-[var(--text-primary)] outline-none focus:border-[var(--color-blue-500)]"
+              >
+                <option value="all">All Regions</option>
+                <option value="us">United States</option>
+                <option value="gb">United Kingdom</option>
+                <option value="in">India</option>
+                <option value="de">Germany</option>
+                <option value="fr">France</option>
+                <option value="jp">Japan</option>
+                <option value="br">Brazil</option>
+                <option value="au">Australia</option>
+                <option value="ca">Canada</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <section>
           <h2 className="text-base font-semibold text-[var(--text-primary)] mb-4">History & Cache</h2>
           <div className="rounded-xl border border-[var(--border-primary)] bg-[var(--bg-primary)] divide-y divide-[var(--border-primary)]">
             <div className="p-4 flex items-center justify-between">
@@ -193,9 +245,11 @@ export function SettingsPage() {
           <div className="rounded-xl border border-[var(--border-primary)] bg-[var(--bg-primary)] divide-y divide-[var(--border-primary)]">
             {[
               { keys: '/', desc: 'Focus search bar' },
-              { keys: 'Esc', desc: 'Clear suggestions / close dropdown' },
+              { keys: 'j / k', desc: 'Next / previous result' },
+              { keys: 'Enter', desc: 'Open selected result' },
+              { keys: 't', desc: 'Toggle dark / light theme' },
+              { keys: 'Esc', desc: 'Go back / close dropdown' },
               { keys: '↑ ↓', desc: 'Navigate suggestions' },
-              { keys: 'Enter', desc: 'Search or select suggestion' },
             ].map(({ keys, desc }) => (
               <div key={keys} className="p-4 flex items-center justify-between">
                 <span className="text-sm text-[var(--text-secondary)]">{desc}</span>
@@ -212,7 +266,7 @@ export function SettingsPage() {
           <div className="rounded-xl border border-[var(--border-primary)] bg-[var(--bg-primary)] p-4 space-y-2">
             <div className="flex justify-between text-sm">
               <span className="text-[var(--text-tertiary)]">Version</span>
-              <span className="text-[var(--text-primary)] font-medium">1.5.0</span>
+              <span className="text-[var(--text-primary)] font-medium">1.6.0</span>
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-[var(--text-tertiary)]">Built by</span>

@@ -5,6 +5,8 @@ export interface AppSettings {
   defaultCategory: string;
   searchHistory: boolean;
   openInNewTab: boolean;
+  language: string;
+  region: string;
 }
 
 const STORAGE_KEY = 'dhurta-search-settings';
@@ -14,6 +16,8 @@ const defaults: AppSettings = {
   defaultCategory: 'all',
   searchHistory: true,
   openInNewTab: false,
+  language: 'en',
+  region: 'all',
 };
 
 function load(): AppSettings {

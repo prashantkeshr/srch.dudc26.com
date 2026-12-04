@@ -15,10 +15,13 @@ import { RelatedSearches } from '../components/results/RelatedSearches';
 import { ScrollToTop } from '../components/results/ScrollToTop';
 import { SearchStats } from '../components/results/SearchStats';
 import { SearchTips } from '../components/search/SearchTips';
+import { ExportResults } from '../components/results/ExportResults';
 import { LoadingState, ImageLoadingState, ErrorState } from '../components/results/LoadingState';
 import { useSearch } from '../hooks/useSearch';
 import { useInfiniteScroll } from '../hooks/useInfiniteScroll';
 import { usePageTitle } from '../hooks/usePageTitle';
+import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
+import { useTheme } from '../hooks/useTheme';
 import { getInstantAnswer } from '../engines/instant/answers';
 import type { SearchCategory, SearchFilters, ImageResult, VideoResult, NewsResult } from '../types/search';
 
@@ -36,8 +39,25 @@ export function ResultsPage() {
 
   const { results, isLoading, error, knowledgePanel, totalResults, searchTime, fromCache, suggestions, hasMore, search, loadMore } = useSearch();
   const scrollSentinelRef = useInfiniteScroll(loadMore, hasMore && !isLoading && results.length > 0);
+  const { toggleTheme } = useTheme();
+  const [focusedResult, setFocusedResult] = useState(-1);
 
   usePageTitle(q, validCat);
+
+  useKeyboardShortcuts({
+    onFocusSearch: () => document.querySelector<HTMLInputElement>('input[role="searchbox"]')?.focus(),
+    onNextResult: () => setFocusedResult((i) => Math.min(i + 1, results.length - 1)),
+    onPrevResult: () => setFocusedResult((i) => Math.max(i - 1, 0)),
+    onOpenResult: () => {
+      if (focusedResult >= 0 && results[focusedResult]?.url) {
+        window.open(results[focusedResult].url, '_blank', 'noopener,noreferrer');
+      }
+    },
+    onGoHome: () => navigate('/'),
+    onToggleTheme: toggleTheme,
+  });
+
+  useEffect(() => { setFocusedResult(-1); }, [q, validCat]);
 
   useEffect(() => {
     if (q) search(q, validCat, filters);
@@ -141,7 +161,7 @@ export function ResultsPage() {
               </p>
             </div>
             <div className="divide-y divide-[var(--border-primary)]">
-              {results.map((r) => <WebResult key={r.id} result={r} query={q} />)}
+              {results.map((r, i) => <WebResult key={r.id} result={r} query={q} focused={i === focusedResult} />)}
             </div>
           </div>
         );
@@ -149,7 +169,7 @@ export function ResultsPage() {
       default:
         return (
           <div className="divide-y divide-[var(--border-primary)]">
-            {results.map((r) => <WebResult key={r.id} result={r} query={q} />)}
+            {results.map((r, i) => <WebResult key={r.id} result={r} query={q} focused={i === focusedResult} />)}
           </div>
         );
     }
@@ -172,9 +192,12 @@ export function ResultsPage() {
       <main id="search-results" className="max-w-[1400px] mx-auto px-4 sm:px-6 py-6" aria-label={`Search results for "${q}"`}>
         <div className={`flex gap-8 ${validCat === 'images' ? '' : 'max-w-4xl'}`}>
           <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between mb-1">
+            <div className="flex items-center justify-between gap-2 mb-1">
               <SearchMeta totalResults={totalResults} searchTime={searchTime} fromCache={fromCache} />
-              <SearchTips onSearch={handleSearch} />
+              <div className="flex items-center gap-2">
+                {!isLoading && results.length > 0 && <ExportResults results={results} query={q} />}
+                <SearchTips onSearch={handleSearch} />
+              </div>
             </div>
             <ActiveOperators query={q} onSearch={handleSearch} />
             <SearchFiltersBar filters={filters} onChange={handleFilterChange} />
