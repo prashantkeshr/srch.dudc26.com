@@ -212,7 +212,7 @@ export function SettingsPage() {
           <div className="rounded-xl border border-[var(--border-primary)] bg-[var(--bg-primary)] p-4 space-y-2">
             <div className="flex justify-between text-sm">
               <span className="text-[var(--text-tertiary)]">Version</span>
-              <span className="text-[var(--text-primary)] font-medium">1.4.0</span>
+              <span className="text-[var(--text-primary)] font-medium">1.5.0</span>
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-[var(--text-tertiary)]">Built by</span>

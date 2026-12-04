@@ -13,6 +13,8 @@ import { SearchFiltersBar } from '../components/results/SearchFilters';
 import { ActiveOperators } from '../components/results/ActiveOperators';
 import { RelatedSearches } from '../components/results/RelatedSearches';
 import { ScrollToTop } from '../components/results/ScrollToTop';
+import { SearchStats } from '../components/results/SearchStats';
+import { SearchTips } from '../components/search/SearchTips';
 import { LoadingState, ImageLoadingState, ErrorState } from '../components/results/LoadingState';
 import { useSearch } from '../hooks/useSearch';
 import { useInfiniteScroll } from '../hooks/useInfiniteScroll';
@@ -139,7 +141,7 @@ export function ResultsPage() {
               </p>
             </div>
             <div className="divide-y divide-[var(--border-primary)]">
-              {results.map((r) => <WebResult key={r.id} result={r} />)}
+              {results.map((r) => <WebResult key={r.id} result={r} query={q} />)}
             </div>
           </div>
         );
@@ -147,7 +149,7 @@ export function ResultsPage() {
       default:
         return (
           <div className="divide-y divide-[var(--border-primary)]">
-            {results.map((r) => <WebResult key={r.id} result={r} />)}
+            {results.map((r) => <WebResult key={r.id} result={r} query={q} />)}
           </div>
         );
     }
@@ -170,7 +172,10 @@ export function ResultsPage() {
       <main id="search-results" className="max-w-[1400px] mx-auto px-4 sm:px-6 py-6" aria-label={`Search results for "${q}"`}>
         <div className={`flex gap-8 ${validCat === 'images' ? '' : 'max-w-4xl'}`}>
           <div className="flex-1 min-w-0">
-            <SearchMeta totalResults={totalResults} searchTime={searchTime} fromCache={fromCache} />
+            <div className="flex items-center justify-between mb-1">
+              <SearchMeta totalResults={totalResults} searchTime={searchTime} fromCache={fromCache} />
+              <SearchTips onSearch={handleSearch} />
+            </div>
             <ActiveOperators query={q} onSearch={handleSearch} />
             <SearchFiltersBar filters={filters} onChange={handleFilterChange} />
             {instantAnswer && <InstantAnswerCard answer={instantAnswer} />}
@@ -186,6 +191,16 @@ export function ResultsPage() {
 
             {!isLoading && results.length > 0 && (validCat === 'all' || validCat === 'news') && (
               <RelatedSearches query={q} suggestions={suggestions} onSearch={handleSearch} />
+            )}
+
+            {!isLoading && results.length > 0 && (
+              <SearchStats
+                totalResults={totalResults}
+                searchTime={searchTime}
+                resultCount={results.length}
+                fromCache={fromCache}
+                query={q}
+              />
             )}
           </div>
 
