@@ -28,7 +28,7 @@ interface CategoryTabsProps {
 
 export function CategoryTabs({ active, onChange }: CategoryTabsProps) {
   return (
-    <nav className="flex gap-1 overflow-x-auto scrollbar-none -mb-px" role="tablist">
+    <nav className="flex gap-1 overflow-x-auto scrollbar-none -mb-px" role="tablist" aria-label="Search categories">
       {tabs.map((tab) => {
         const isActive = tab.id === active;
         const isAI = tab.id === 'ai';

@@ -1,7 +1,8 @@
 import { useState, useRef, useEffect, type FormEvent, type KeyboardEvent } from 'react';
-import { SearchIcon, XIcon, MicIcon, ArrowRightIcon } from '../common/Icons';
+import { SearchIcon, XIcon, MicIcon, ArrowRightIcon, ClockIcon } from '../common/Icons';
 import { useAutocomplete } from '../../hooks/useAutocomplete';
 import { useVoiceSearch } from '../../hooks/useVoiceSearch';
+import { getHistory, type HistoryEntry } from '../../cache/searchHistory';
 
 interface SearchBarProps {
   initialQuery?: string;
@@ -15,6 +16,7 @@ export function SearchBar({ initialQuery = '', onSearch, suggestions: externalSu
   const [query, setQuery] = useState(initialQuery);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(-1);
+  const [historySuggestions, setHistorySuggestions] = useState<HistoryEntry[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const { suggestions: autoSuggestions, fetchSuggestions, clearSuggestions } = useAutocomplete();
@@ -23,7 +25,14 @@ export function SearchBar({ initialQuery = '', onSearch, suggestions: externalSu
     onSearch(transcript);
   });
 
+  useEffect(() => {
+    getHistory(5).then(setHistorySuggestions).catch(() => {});
+  }, []);
+
   const suggestions = autoSuggestions.length > 0 ? autoSuggestions : externalSuggestions;
+  const historyMatches = query.length > 0
+    ? historySuggestions.filter((h) => h.query.includes(query.toLowerCase()) && !suggestions.includes(h.query)).slice(0, 3)
+    : [];
 
   useEffect(() => { setQuery(initialQuery); }, [initialQuery]);
 
@@ -59,17 +68,19 @@ export function SearchBar({ initialQuery = '', onSearch, suggestions: externalSu
     }
   };
 
+  const allSuggestionItems = [...historyMatches.map((h) => ({ text: h.query, fromHistory: true })), ...suggestions.map((s) => ({ text: s, fromHistory: false }))];
+
   const handleKeyDown = (e: KeyboardEvent) => {
-    if (!showSuggestions || suggestions.length === 0) return;
+    if (!showSuggestions || allSuggestionItems.length === 0) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      setSelectedIndex((i) => (i < suggestions.length - 1 ? i + 1 : 0));
+      setSelectedIndex((i) => (i < allSuggestionItems.length - 1 ? i + 1 : 0));
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      setSelectedIndex((i) => (i > 0 ? i - 1 : suggestions.length - 1));
+      setSelectedIndex((i) => (i > 0 ? i - 1 : allSuggestionItems.length - 1));
     } else if (e.key === 'Enter' && selectedIndex >= 0) {
       e.preventDefault();
-      const selected = suggestions[selectedIndex];
+      const selected = allSuggestionItems[selectedIndex].text;
       setQuery(selected);
       onSearch(selected);
       setShowSuggestions(false);
@@ -81,8 +92,8 @@ export function SearchBar({ initialQuery = '', onSearch, suggestions: externalSu
   const isHero = variant === 'hero';
 
   return (
-    <div ref={wrapperRef} className="relative w-full">
-      <form onSubmit={handleSubmit}>
+    <div ref={wrapperRef} className="relative w-full" role="combobox" aria-expanded={showSuggestions && allSuggestionItems.length > 0} aria-haspopup="listbox">
+      <form onSubmit={handleSubmit} role="search" aria-label="Search the web">
         <div className={`
           flex items-center gap-2 sm:gap-3 rounded-full border transition-all duration-200
           ${isHero
@@ -90,7 +101,7 @@ export function SearchBar({ initialQuery = '', onSearch, suggestions: externalSu
             : 'px-4 py-2.5 shadow-[var(--shadow-sm)] border-[var(--border-primary)] bg-[var(--surface-search)] focus-within:border-[var(--color-blue-500)]'
           }
         `}>
-          <SearchIcon size={isHero ? 22 : 18} className="text-[var(--text-tertiary)] shrink-0" />
+          <SearchIcon size={isHero ? 22 : 18} className="text-[var(--text-tertiary)] shrink-0" aria-hidden="true" />
           <input
             ref={inputRef}
             type="text"
@@ -102,10 +113,14 @@ export function SearchBar({ initialQuery = '', onSearch, suggestions: externalSu
               setSelectedIndex(-1);
               fetchSuggestions(val);
             }}
-            onFocus={() => query.length > 0 && suggestions.length > 0 && setShowSuggestions(true)}
+            onFocus={() => query.length > 0 && allSuggestionItems.length > 0 && setShowSuggestions(true)}
             onKeyDown={handleKeyDown}
             placeholder="Search the web privately..."
             autoFocus={autoFocus}
+            role="searchbox"
+            aria-autocomplete="list"
+            aria-controls="search-suggestions"
+            aria-activedescendant={selectedIndex >= 0 ? `suggestion-${selectedIndex}` : undefined}
             className={`
               flex-1 bg-transparent outline-none text-[var(--text-primary)] placeholder-[var(--text-tertiary)]
               ${isHero ? 'text-lg' : 'text-sm'}
@@ -116,6 +131,7 @@ export function SearchBar({ initialQuery = '', onSearch, suggestions: externalSu
               type="button"
               onClick={() => { setQuery(''); inputRef.current?.focus(); }}
               className="text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors"
+              aria-label="Clear search"
             >
               <XIcon size={isHero ? 18 : 16} />
             </button>
@@ -125,6 +141,7 @@ export function SearchBar({ initialQuery = '', onSearch, suggestions: externalSu
               type="button"
               onClick={isListening ? stopListening : startListening}
               className={`transition-colors ${isListening ? 'text-red-500 animate-pulse' : 'text-[var(--text-tertiary)] hover:text-[var(--color-blue-500)]'}`}
+              aria-label={isListening ? 'Stop listening' : 'Voice search'}
               title={isListening ? 'Stop listening' : 'Voice search'}
             >
               <MicIcon size={isHero ? 22 : 18} />
@@ -134,6 +151,7 @@ export function SearchBar({ initialQuery = '', onSearch, suggestions: externalSu
             <button
               type="submit"
               className="ml-1 bg-gradient-to-r from-[var(--color-blue-600)] to-[var(--color-cyan-500)] text-white rounded-full p-2.5 hover:opacity-90 transition-opacity"
+              aria-label="Search"
             >
               <ArrowRightIcon size={18} />
             </button>
@@ -141,26 +159,31 @@ export function SearchBar({ initialQuery = '', onSearch, suggestions: externalSu
         </div>
       </form>
 
-      {showSuggestions && suggestions.length > 0 && (
-        <div className="absolute top-full left-0 right-0 mt-2 py-2 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-primary)] shadow-[var(--shadow-lg)] z-50">
-          {suggestions.map((s, i) => (
-            <button
-              key={s}
-              onClick={() => {
-                setQuery(s);
-                onSearch(s);
-                setShowSuggestions(false);
-              }}
-              className={`
-                w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm transition-colors
-                ${i === selectedIndex ? 'bg-[var(--bg-secondary)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)]'}
-              `}
-            >
-              <SearchIcon size={14} className="text-[var(--text-tertiary)] shrink-0" />
-              <span>{s}</span>
-            </button>
+      {showSuggestions && allSuggestionItems.length > 0 && (
+        <ul id="search-suggestions" role="listbox" className="absolute top-full left-0 right-0 mt-2 py-2 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-primary)] shadow-[var(--shadow-lg)] z-50">
+          {allSuggestionItems.map((item, i) => (
+            <li key={`${item.fromHistory ? 'h' : 's'}-${item.text}`} role="option" id={`suggestion-${i}`} aria-selected={i === selectedIndex}>
+              <button
+                onClick={() => {
+                  setQuery(item.text);
+                  onSearch(item.text);
+                  setShowSuggestions(false);
+                }}
+                className={`
+                  w-full flex items-center gap-3 px-4 py-2.5 text-left text-sm transition-colors
+                  ${i === selectedIndex ? 'bg-[var(--bg-secondary)] text-[var(--text-primary)]' : 'text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)]'}
+                `}
+              >
+                {item.fromHistory
+                  ? <ClockIcon size={14} className="text-[var(--color-blue-500)] shrink-0" />
+                  : <SearchIcon size={14} className="text-[var(--text-tertiary)] shrink-0" />
+                }
+                <span className="flex-1 truncate">{item.text}</span>
+                {item.fromHistory && <span className="text-[10px] text-[var(--text-tertiary)]">history</span>}
+              </button>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   );

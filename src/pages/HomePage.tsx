@@ -42,7 +42,11 @@ export function HomePage() {
         </button>
       </header>
 
-      <main className="flex-1 flex flex-col items-center justify-center px-4 -mt-20">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-[var(--color-blue-600)] focus:text-white focus:rounded-lg">
+        Skip to main content
+      </a>
+
+      <main id="main-content" className="flex-1 flex flex-col items-center justify-center px-4 -mt-20">
         <div className="w-full max-w-2xl text-center">
           <div className="flex items-center justify-center gap-3 mb-2">
             <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-blue-600)] to-[var(--color-cyan-500)] flex items-center justify-center shadow-[var(--shadow-md)]">

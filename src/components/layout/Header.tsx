@@ -20,8 +20,8 @@ export function Header({ query, category, suggestions = [], onSearch, onCategory
     <header className="sticky top-0 z-40 bg-[var(--bg-primary)] border-b border-[var(--border-primary)]">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
         <div className="flex items-center gap-4 py-3">
-          <Link to="/" className="shrink-0 flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[var(--color-blue-600)] to-[var(--color-cyan-500)] flex items-center justify-center">
+          <Link to="/" className="shrink-0 flex items-center gap-2" aria-label="Dhurta Search home">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[var(--color-blue-600)] to-[var(--color-cyan-500)] flex items-center justify-center" aria-hidden="true">
               <span className="text-white font-bold text-sm">D</span>
             </div>
             <span className="hidden sm:inline text-lg font-semibold bg-gradient-to-r from-[var(--color-blue-600)] to-[var(--color-cyan-500)] bg-clip-text text-transparent">
@@ -42,6 +42,7 @@ export function Header({ query, category, suggestions = [], onSearch, onCategory
             <button
               onClick={toggleTheme}
               className="p-2 rounded-lg text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-colors"
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
               title={isDark ? 'Light mode' : 'Dark mode'}
             >
               {isDark ? <SunIcon size={18} /> : <MoonIcon size={18} />}
@@ -49,6 +50,7 @@ export function Header({ query, category, suggestions = [], onSearch, onCategory
             <Link
               to="/settings"
               className="p-2 rounded-lg text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-colors"
+              aria-label="Settings"
             >
               <SettingsIcon size={18} />
             </Link>

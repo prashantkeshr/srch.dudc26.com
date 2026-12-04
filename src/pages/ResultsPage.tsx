@@ -10,6 +10,8 @@ import { NewsResultCard } from '../components/results/NewsResultCard';
 import { KnowledgePanel } from '../components/results/KnowledgePanel';
 import { SearchMeta } from '../components/results/SearchMeta';
 import { SearchFiltersBar } from '../components/results/SearchFilters';
+import { RelatedSearches } from '../components/results/RelatedSearches';
+import { ScrollToTop } from '../components/results/ScrollToTop';
 import { LoadingState, ImageLoadingState, ErrorState } from '../components/results/LoadingState';
 import { useSearch } from '../hooks/useSearch';
 import { getInstantAnswer } from '../engines/instant/answers';
@@ -147,6 +149,10 @@ export function ResultsPage() {
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)]">
+      <a href="#search-results" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-[var(--color-blue-600)] focus:text-white focus:rounded-lg">
+        Skip to results
+      </a>
+
       <Header
         query={q}
         category={validCat}
@@ -155,7 +161,7 @@ export function ResultsPage() {
         onCategoryChange={handleCategoryChange}
       />
 
-      <main className="max-w-[1400px] mx-auto px-4 sm:px-6 py-6">
+      <main id="search-results" className="max-w-[1400px] mx-auto px-4 sm:px-6 py-6" aria-label={`Search results for "${q}"`}>
         <div className={`flex gap-8 ${validCat === 'images' ? '' : 'max-w-4xl'}`}>
           <div className="flex-1 min-w-0">
             <SearchMeta totalResults={totalResults} searchTime={searchTime} fromCache={fromCache} />
@@ -175,19 +181,25 @@ export function ResultsPage() {
             )}
 
             {isLoading && results.length > 0 && (
-              <div className="mt-6 flex justify-center">
+              <div className="mt-6 flex justify-center" role="status" aria-label="Loading more results">
                 <div className="w-6 h-6 border-2 border-[var(--color-blue-600)] border-t-transparent rounded-full animate-spin" />
               </div>
+            )}
+
+            {!isLoading && results.length > 0 && (validCat === 'all' || validCat === 'news') && (
+              <RelatedSearches query={q} suggestions={suggestions} onSearch={handleSearch} />
             )}
           </div>
 
           {validCat === 'all' && knowledgePanel && (
-            <div className="hidden lg:block w-80 shrink-0">
+            <aside className="hidden lg:block w-80 shrink-0" aria-label="Knowledge panel">
               <KnowledgePanel data={knowledgePanel} />
-            </div>
+            </aside>
           )}
         </div>
       </main>
+
+      <ScrollToTop />
 
       {validCat === 'images' && lightboxIndex !== null && results[lightboxIndex] && (
         <ImageLightbox
