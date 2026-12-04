@@ -10,10 +10,13 @@ import { NewsResultCard } from '../components/results/NewsResultCard';
 import { KnowledgePanel } from '../components/results/KnowledgePanel';
 import { SearchMeta } from '../components/results/SearchMeta';
 import { SearchFiltersBar } from '../components/results/SearchFilters';
+import { ActiveOperators } from '../components/results/ActiveOperators';
 import { RelatedSearches } from '../components/results/RelatedSearches';
 import { ScrollToTop } from '../components/results/ScrollToTop';
 import { LoadingState, ImageLoadingState, ErrorState } from '../components/results/LoadingState';
 import { useSearch } from '../hooks/useSearch';
+import { useInfiniteScroll } from '../hooks/useInfiniteScroll';
+import { usePageTitle } from '../hooks/usePageTitle';
 import { getInstantAnswer } from '../engines/instant/answers';
 import type { SearchCategory, SearchFilters, ImageResult, VideoResult, NewsResult } from '../types/search';
 
@@ -30,6 +33,9 @@ export function ResultsPage() {
   const instantAnswer = useMemo(() => (q && validCat === 'all') ? getInstantAnswer(q) : null, [q, validCat]);
 
   const { results, isLoading, error, knowledgePanel, totalResults, searchTime, fromCache, suggestions, hasMore, search, loadMore } = useSearch();
+  const scrollSentinelRef = useInfiniteScroll(loadMore, hasMore && !isLoading && results.length > 0);
+
+  usePageTitle(q, validCat);
 
   useEffect(() => {
     if (q) search(q, validCat, filters);
@@ -165,20 +171,12 @@ export function ResultsPage() {
         <div className={`flex gap-8 ${validCat === 'images' ? '' : 'max-w-4xl'}`}>
           <div className="flex-1 min-w-0">
             <SearchMeta totalResults={totalResults} searchTime={searchTime} fromCache={fromCache} />
+            <ActiveOperators query={q} onSearch={handleSearch} />
             <SearchFiltersBar filters={filters} onChange={handleFilterChange} />
             {instantAnswer && <InstantAnswerCard answer={instantAnswer} />}
             {renderResults()}
 
-            {hasMore && !isLoading && (
-              <div className="mt-8 text-center">
-                <button
-                  onClick={loadMore}
-                  className="px-8 py-3 rounded-full text-sm font-medium text-[var(--color-blue-600)] border border-[var(--border-primary)] hover:bg-[var(--bg-secondary)] transition-colors"
-                >
-                  Load more results
-                </button>
-              </div>
-            )}
+            <div ref={scrollSentinelRef} className="h-1" aria-hidden="true" />
 
             {isLoading && results.length > 0 && (
               <div className="mt-6 flex justify-center" role="status" aria-label="Loading more results">

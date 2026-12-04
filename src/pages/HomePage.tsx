@@ -3,12 +3,15 @@ import { useNavigate } from 'react-router-dom';
 import { SearchBar } from '../components/search/SearchBar';
 import { MoonIcon, SunIcon, SettingsIcon, SearchIcon, XIcon } from '../components/common/Icons';
 import { useTheme } from '../hooks/useTheme';
+import { usePageTitle } from '../hooks/usePageTitle';
 import { getHistory, removeHistoryEntry, type HistoryEntry } from '../cache/searchHistory';
 
 export function HomePage() {
   const navigate = useNavigate();
   const { isDark, toggleTheme } = useTheme();
   const [history, setHistory] = useState<HistoryEntry[]>([]);
+
+  usePageTitle();
 
   const loadHistory = useCallback(() => {
     getHistory(8).then(setHistory).catch(() => {});
