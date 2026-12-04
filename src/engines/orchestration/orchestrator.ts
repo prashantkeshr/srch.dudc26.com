@@ -48,10 +48,14 @@ export async function orchestrateSearch(
     }
   }
 
-  const [responses, knowledgePanel] = await Promise.all([
-    Promise.all(searchPromises),
+  const MAX_WAIT = 5000;
+  const settled = await Promise.all([
+    Promise.all(searchPromises.map((p) =>
+      Promise.race([p, new Promise<ProviderSearchResponse>((resolve) => setTimeout(() => resolve({ results: [], hasMore: false }), MAX_WAIT))])
+    )),
     knowledgePromise,
   ]);
+  const [responses, knowledgePanel] = settled;
 
   const allResults: SearchResult[] = [];
   const allSuggestions: string[] = [];

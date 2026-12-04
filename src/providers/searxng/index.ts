@@ -1,35 +1,57 @@
 import type { SearchProvider, ProviderSearchParams, ProviderSearchResponse, ProviderConfig } from '../base/types';
 import type { SearchResult } from '../../types/search';
 
-const DEFAULT_INSTANCES = [
+const INSTANCES = [
   'https://search.sapti.me',
   'https://searxng.site',
   'https://search.bus-hit.me',
+  'https://search.ononoki.org',
+  'https://searx.tiekoetter.com',
+  'https://search.hbubli.cc',
+  'https://priv.au',
+  'https://searx.be',
+  'https://search.mdosch.de',
+  'https://searx.work',
 ];
+
+let workingInstance: string | null = null;
+let lastCheck = 0;
+const CHECK_INTERVAL = 5 * 60 * 1000;
+
+async function findWorkingInstance(signal?: AbortSignal): Promise<string | null> {
+  if (workingInstance && Date.now() - lastCheck < CHECK_INTERVAL) {
+    return workingInstance;
+  }
+
+  const raceSignal = signal ?? AbortSignal.timeout(3000);
+  const winner = await Promise.any(
+    INSTANCES.map(async (instance) => {
+      const res = await fetch(
+        `${instance}/search?q=test&format=json&categories=general&pageno=1`,
+        { signal: raceSignal, headers: { Accept: 'application/json' } }
+      );
+      if (!res.ok) throw new Error('not ok');
+      const data = await res.json();
+      if (!data.results) throw new Error('no results');
+      return instance;
+    })
+  ).catch(() => null);
+
+  if (winner) {
+    workingInstance = winner;
+    lastCheck = Date.now();
+  }
+  return winner;
+}
 
 export class SearXNGProvider implements SearchProvider {
   config: ProviderConfig = {
     id: 'searxng',
     name: 'SearXNG',
     enabled: true,
-    timeout: 5000,
+    timeout: 4000,
     categories: ['all', 'images', 'videos', 'news'],
   };
-
-  private instances: string[];
-  private currentInstance = 0;
-
-  constructor(instances?: string[]) {
-    this.instances = instances ?? DEFAULT_INSTANCES;
-  }
-
-  private getInstanceUrl(): string {
-    return this.instances[this.currentInstance % this.instances.length];
-  }
-
-  private rotateInstance(): void {
-    this.currentInstance = (this.currentInstance + 1) % this.instances.length;
-  }
 
   private mapCategory(category: string): string {
     const map: Record<string, string> = {
@@ -44,10 +66,12 @@ export class SearXNGProvider implements SearchProvider {
 
   async search(params: ProviderSearchParams): Promise<ProviderSearchResponse> {
     const { query, category, page, signal } = params;
-    const baseUrl = this.getInstanceUrl();
-    const searchCategory = this.mapCategory(category);
 
-    const url = new URL('/search', baseUrl);
+    const instance = await findWorkingInstance(signal);
+    if (!instance) return { results: [], hasMore: false };
+
+    const searchCategory = this.mapCategory(category);
+    const url = new URL('/search', instance);
     url.searchParams.set('q', query);
     url.searchParams.set('format', 'json');
     url.searchParams.set('categories', searchCategory);
@@ -64,7 +88,7 @@ export class SearXNGProvider implements SearchProvider {
     }
 
     try {
-      const timeoutSignal = AbortSignal.timeout(this.config.timeout ?? 8000);
+      const timeoutSignal = AbortSignal.timeout(this.config.timeout ?? 6000);
       const combinedSignal = signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal;
 
       const response = await fetch(url.toString(), {
@@ -73,7 +97,7 @@ export class SearXNGProvider implements SearchProvider {
       });
 
       if (!response.ok) {
-        this.rotateInstance();
+        workingInstance = null;
         throw new Error(`SearXNG returned ${response.status}`);
       }
 
@@ -103,25 +127,20 @@ export class SearXNGProvider implements SearchProvider {
       };
     } catch (err) {
       if ((err as Error).name === 'AbortError') throw err;
-      this.rotateInstance();
+      workingInstance = null;
       return { results: [], hasMore: false };
     }
   }
 
   async healthCheck(): Promise<boolean> {
-    try {
-      const res = await fetch(`${this.getInstanceUrl()}/search?q=test&format=json&categories=general&pageno=1`, {
-        signal: AbortSignal.timeout(5000),
-      });
-      return res.ok;
-    } catch {
-      return false;
-    }
+    const instance = await findWorkingInstance();
+    return instance !== null;
   }
 
   async getSuggestions(query: string): Promise<string[]> {
+    if (!workingInstance) return [];
     try {
-      const url = new URL('/autocompleter', this.getInstanceUrl());
+      const url = new URL('/autocompleter', workingInstance);
       url.searchParams.set('q', query);
       const res = await fetch(url.toString(), { signal: AbortSignal.timeout(3000) });
       if (!res.ok) return [];

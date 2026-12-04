@@ -5,6 +5,11 @@ import { providerRegistry } from '../providers/registry';
 import { SearXNGProvider } from '../providers/searxng';
 import { WikimediaProvider } from '../providers/wikimedia';
 import { OpenverseProvider } from '../providers/openverse';
+import { DuckDuckGoProvider } from '../providers/duckduckgo';
+import { ArchiveOrgProvider } from '../providers/archiveorg';
+import { StackExchangeProvider } from '../providers/stackexchange';
+import { HackerNewsProvider } from '../providers/hackernews';
+import { WikidataProvider } from '../providers/wikidata';
 import { addHistoryEntry } from '../cache/searchHistory';
 import { getSettings } from './useSettings';
 
@@ -13,6 +18,11 @@ function initProviders() {
   providerRegistry.register(new SearXNGProvider());
   providerRegistry.register(new WikimediaProvider());
   providerRegistry.register(new OpenverseProvider());
+  providerRegistry.register(new DuckDuckGoProvider());
+  providerRegistry.register(new ArchiveOrgProvider());
+  providerRegistry.register(new StackExchangeProvider());
+  providerRegistry.register(new HackerNewsProvider());
+  providerRegistry.register(new WikidataProvider());
 }
 
 initProviders();
