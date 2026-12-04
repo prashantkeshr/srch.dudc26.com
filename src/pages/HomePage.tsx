@@ -1,0 +1,82 @@
+import { useNavigate } from 'react-router-dom';
+import { SearchBar } from '../components/search/SearchBar';
+import { MoonIcon, SunIcon, SettingsIcon } from '../components/common/Icons';
+import { useTheme } from '../hooks/useTheme';
+
+export function HomePage() {
+  const navigate = useNavigate();
+  const { isDark, toggleTheme } = useTheme();
+
+  const handleSearch = (query: string) => {
+    navigate(`/search?q=${encodeURIComponent(query)}&cat=all`);
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[var(--bg-primary)]">
+      <header className="flex justify-end items-center gap-1 p-4">
+        <button
+          onClick={toggleTheme}
+          className="p-2 rounded-lg text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-colors"
+        >
+          {isDark ? <SunIcon size={18} /> : <MoonIcon size={18} />}
+        </button>
+        <button
+          onClick={() => navigate('/settings')}
+          className="p-2 rounded-lg text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-colors"
+        >
+          <SettingsIcon size={18} />
+        </button>
+      </header>
+
+      <main className="flex-1 flex flex-col items-center justify-center px-4 -mt-20">
+        <div className="w-full max-w-2xl text-center">
+          <div className="flex items-center justify-center gap-3 mb-2">
+            <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[var(--color-blue-600)] to-[var(--color-cyan-500)] flex items-center justify-center shadow-[var(--shadow-md)]">
+              <span className="text-white font-bold text-2xl">D</span>
+            </div>
+          </div>
+
+          <h1 className="text-4xl sm:text-5xl font-bold mb-2">
+            <span className="bg-gradient-to-r from-[var(--color-blue-600)] to-[var(--color-cyan-500)] bg-clip-text text-transparent">
+              Dhurta Search
+            </span>
+          </h1>
+
+          <p className="text-sm text-[var(--text-tertiary)] mb-10 tracking-wide">
+            Your Search. Your Device. Your Control.
+          </p>
+
+          <SearchBar onSearch={handleSearch} variant="hero" autoFocus />
+
+          <div className="mt-8 flex flex-wrap justify-center gap-2">
+            {['Wikipedia', 'Images', 'Videos', 'News', 'AI Mode'].map((label) => (
+              <button
+                key={label}
+                onClick={() => {
+                  const catMap: Record<string, string> = { Wikipedia: 'all', Images: 'images', Videos: 'videos', News: 'news', 'AI Mode': 'ai' };
+                  if (label === 'Wikipedia') {
+                    navigate('/search?q=Wikipedia&cat=all');
+                  } else {
+                    navigate(`/search?cat=${catMap[label]}`);
+                  }
+                }}
+                className="px-4 py-2 rounded-full text-sm font-medium border border-[var(--border-primary)] text-[var(--text-secondary)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] hover:border-[var(--border-secondary)] transition-all"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </main>
+
+      <footer className="py-6 text-center">
+        <p className="text-xs text-[var(--text-tertiary)]">
+          Privacy-first search powered by open-source providers &middot;{' '}
+          <a href="https://dhurta.org" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--color-blue-600)] transition-colors">
+            Dhurta.Org
+          </a>
+        </p>
+      </footer>
+    </div>
+  );
+}

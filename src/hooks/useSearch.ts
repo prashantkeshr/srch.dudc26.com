@@ -1,0 +1,91 @@
+import { useState, useCallback, useRef, useEffect } from 'react';
+import type { SearchState, SearchCategory, SearchFilters } from '../types/search';
+import { orchestrateSearch } from '../engines/orchestration/orchestrator';
+import { providerRegistry } from '../providers/registry';
+import { SearXNGProvider } from '../providers/searxng';
+import { WikimediaProvider } from '../providers/wikimedia';
+import { OpenverseProvider } from '../providers/openverse';
+
+let providersInitialized = false;
+function initProviders() {
+  if (providersInitialized) return;
+  providerRegistry.register(new SearXNGProvider());
+  providerRegistry.register(new WikimediaProvider());
+  providerRegistry.register(new OpenverseProvider());
+  providersInitialized = true;
+}
+
+const defaultState: SearchState = {
+  query: '',
+  category: 'all',
+  filters: { safeSearch: 'moderate' },
+  results: [],
+  isLoading: false,
+  page: 1,
+  hasMore: false,
+  suggestions: [],
+};
+
+export function useSearch() {
+  const [state, setState] = useState<SearchState>(defaultState);
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => { initProviders(); }, []);
+
+  const search = useCallback(async (query: string, category: SearchCategory, filters: SearchFilters = {}, page = 1) => {
+    if (!query.trim()) return;
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    setState((prev) => ({
+      ...prev,
+      query,
+      category,
+      filters: { ...prev.filters, ...filters },
+      isLoading: true,
+      error: undefined,
+      ...(page === 1 ? { results: [], knowledgePanel: undefined } : {}),
+      page,
+    }));
+
+    try {
+      const result = await orchestrateSearch(query, category, { ...state.filters, ...filters }, page, controller.signal);
+
+      if (controller.signal.aborted) return;
+
+      setState((prev) => ({
+        ...prev,
+        results: page === 1 ? result.results : [...prev.results, ...result.results],
+        knowledgePanel: result.knowledgePanel ?? prev.knowledgePanel,
+        totalResults: result.totalResults,
+        searchTime: result.searchTime,
+        suggestions: result.suggestions,
+        hasMore: result.hasMore,
+        isLoading: false,
+        page,
+      }));
+    } catch (err) {
+      if ((err as Error).name === 'AbortError') return;
+      setState((prev) => ({
+        ...prev,
+        isLoading: false,
+        error: (err as Error).message ?? 'Search failed',
+      }));
+    }
+  }, [state.filters]);
+
+  const loadMore = useCallback(() => {
+    if (!state.isLoading && state.hasMore) {
+      search(state.query, state.category, state.filters, state.page + 1);
+    }
+  }, [search, state]);
+
+  const clear = useCallback(() => {
+    abortRef.current?.abort();
+    setState(defaultState);
+  }, []);
+
+  return { ...state, search, loadMore, clear };
+}

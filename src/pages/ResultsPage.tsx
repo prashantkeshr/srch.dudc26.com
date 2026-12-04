@@ -1,0 +1,165 @@
+import { useEffect, useCallback } from 'react';
+import { useSearchParams, useNavigate } from 'react-router-dom';
+import { Header } from '../components/layout/Header';
+import { WebResult } from '../components/results/WebResult';
+import { ImageResultCard } from '../components/results/ImageResultCard';
+import { VideoResultCard } from '../components/results/VideoResultCard';
+import { NewsResultCard } from '../components/results/NewsResultCard';
+import { KnowledgePanel } from '../components/results/KnowledgePanel';
+import { SearchMeta } from '../components/results/SearchMeta';
+import { LoadingState, ImageLoadingState, ErrorState } from '../components/results/LoadingState';
+import { useSearch } from '../hooks/useSearch';
+import type { SearchCategory, ImageResult, VideoResult, NewsResult } from '../types/search';
+
+const VALID_CATEGORIES = ['all', 'images', 'videos', 'news', 'shopping', 'ai', 'short_videos', 'more'] as const;
+
+export function ResultsPage() {
+  const [params, setParams] = useSearchParams();
+  const navigate = useNavigate();
+  const q = params.get('q') ?? '';
+  const cat = (params.get('cat') ?? 'all') as SearchCategory;
+  const validCat = VALID_CATEGORIES.includes(cat as typeof VALID_CATEGORIES[number]) ? cat : 'all';
+
+  const { results, isLoading, error, knowledgePanel, totalResults, searchTime, suggestions, hasMore, search, loadMore } = useSearch();
+
+  useEffect(() => {
+    if (q) search(q, validCat);
+  }, [q, validCat]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleSearch = useCallback((query: string) => {
+    setParams({ q: query, cat: validCat });
+  }, [setParams, validCat]);
+
+  const handleCategoryChange = useCallback((category: SearchCategory) => {
+    if (!q) {
+      navigate(`/search?cat=${category}`);
+    } else {
+      setParams({ q, cat: category });
+    }
+  }, [q, setParams, navigate]);
+
+  if (!q) {
+    navigate('/');
+    return null;
+  }
+
+  const renderResults = () => {
+    if (isLoading && results.length === 0) {
+      return validCat === 'images' ? <ImageLoadingState /> : <LoadingState />;
+    }
+
+    if (error) {
+      return <ErrorState message={error} onRetry={() => search(q, validCat)} />;
+    }
+
+    if (results.length === 0 && !isLoading) {
+      return (
+        <div className="py-20 text-center">
+          <p className="text-lg text-[var(--text-secondary)]">No results found for &ldquo;{q}&rdquo;</p>
+          <p className="mt-2 text-sm text-[var(--text-tertiary)]">Try different keywords or check your spelling</p>
+        </div>
+      );
+    }
+
+    switch (validCat) {
+      case 'images':
+        return (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            {results.map((r) => (
+              <ImageResultCard key={r.id} result={r as ImageResult} />
+            ))}
+          </div>
+        );
+
+      case 'videos':
+      case 'short_videos':
+        return (
+          <div className="divide-y divide-[var(--border-primary)]">
+            {results.map((r) => (
+              <VideoResultCard key={r.id} result={r as VideoResult} />
+            ))}
+          </div>
+        );
+
+      case 'news':
+        return (
+          <div className="divide-y divide-[var(--border-primary)]">
+            {results.map((r) => (
+              <NewsResultCard key={r.id} result={r as NewsResult} />
+            ))}
+          </div>
+        );
+
+      case 'ai':
+        return (
+          <div className="max-w-2xl">
+            <div className="mb-6 p-5 rounded-2xl border border-[var(--color-cyan-200)] bg-gradient-to-br from-[var(--color-cyan-50)] to-transparent">
+              <div className="flex items-center gap-2 mb-3">
+                <span className="w-6 h-6 rounded-full bg-gradient-to-r from-[var(--color-blue-600)] to-[var(--color-cyan-500)] flex items-center justify-center">
+                  <span className="text-white text-xs font-bold">AI</span>
+                </span>
+                <span className="text-sm font-medium text-[var(--text-primary)]">AI Summary</span>
+              </div>
+              <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+                AI-powered summaries require a local LLM connection. Connect an Ollama instance in Settings to enable this feature.
+              </p>
+            </div>
+            <div className="divide-y divide-[var(--border-primary)]">
+              {results.map((r) => <WebResult key={r.id} result={r} />)}
+            </div>
+          </div>
+        );
+
+      default:
+        return (
+          <div className="divide-y divide-[var(--border-primary)]">
+            {results.map((r) => <WebResult key={r.id} result={r} />)}
+          </div>
+        );
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[var(--bg-primary)]">
+      <Header
+        query={q}
+        category={validCat}
+        suggestions={suggestions}
+        onSearch={handleSearch}
+        onCategoryChange={handleCategoryChange}
+      />
+
+      <main className="max-w-[1400px] mx-auto px-4 sm:px-6 py-6">
+        <div className={`flex gap-8 ${validCat === 'images' ? '' : 'max-w-4xl'}`}>
+          <div className="flex-1 min-w-0">
+            <SearchMeta totalResults={totalResults} searchTime={searchTime} />
+            {renderResults()}
+
+            {hasMore && !isLoading && (
+              <div className="mt-8 text-center">
+                <button
+                  onClick={loadMore}
+                  className="px-8 py-3 rounded-full text-sm font-medium text-[var(--color-blue-600)] border border-[var(--border-primary)] hover:bg-[var(--bg-secondary)] transition-colors"
+                >
+                  Load more results
+                </button>
+              </div>
+            )}
+
+            {isLoading && results.length > 0 && (
+              <div className="mt-6 flex justify-center">
+                <div className="w-6 h-6 border-2 border-[var(--color-blue-600)] border-t-transparent rounded-full animate-spin" />
+              </div>
+            )}
+          </div>
+
+          {validCat === 'all' && knowledgePanel && (
+            <div className="hidden lg:block w-80 shrink-0">
+              <KnowledgePanel data={knowledgePanel} />
+            </div>
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}
