@@ -11,6 +11,7 @@ export function SettingsPage() {
   const { settings, update } = useSettings();
   const [cacheCleared, setCacheCleared] = useState(false);
   const [historyCleared, setHistoryCleared] = useState(false);
+  const [showApiKey, setShowApiKey] = useState(false);
 
   const handleClearCache = async () => {
     await clearCache();
@@ -262,9 +263,64 @@ export function SettingsPage() {
         </section>
 
         <section>
+          <h2 className="text-base font-semibold text-[var(--text-primary)] mb-4">API Keys</h2>
+          <div className="rounded-xl border border-[var(--border-primary)] bg-[var(--bg-primary)] divide-y divide-[var(--border-primary)]">
+            <div className="p-4">
+              <div className="flex items-start gap-3 mb-3">
+                <div className="w-8 h-8 rounded-lg bg-red-100 dark:bg-red-900/30 flex items-center justify-center shrink-0">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" className="text-red-600">
+                    <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z"/>
+                    <polygon points="9.545 15.568 15.818 12 9.545 8.432" fill="white"/>
+                  </svg>
+                </div>
+                <div>
+                  <p className="text-sm font-medium text-[var(--text-primary)]">YouTube Data API v3</p>
+                  <p className="text-xs text-[var(--text-tertiary)] mt-0.5">
+                    Optional. Without a key, video search uses Invidious (free, no key needed). Add your own YouTube API key for richer video metadata.
+                  </p>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <input
+                    type={showApiKey ? 'text' : 'password'}
+                    value={settings.youtubeApiKey}
+                    onChange={(e) => update('youtubeApiKey', e.target.value)}
+                    placeholder="AIzaSy..."
+                    className="w-full px-3 py-2 pr-10 rounded-lg text-sm bg-[var(--bg-secondary)] border border-[var(--border-primary)] text-[var(--text-primary)] outline-none focus:border-[var(--color-blue-500)] font-mono placeholder:font-sans"
+                  />
+                  <button
+                    onClick={() => setShowApiKey(!showApiKey)}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] transition-colors"
+                    title={showApiKey ? 'Hide key' : 'Show key'}
+                  >
+                    {showApiKey ? (
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                    ) : (
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    )}
+                  </button>
+                </div>
+                {settings.youtubeApiKey && (
+                  <button
+                    onClick={() => update('youtubeApiKey', '')}
+                    className="px-3 py-2 rounded-lg text-xs font-medium border border-red-200 dark:border-red-800 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
+              <p className="text-[10px] text-[var(--text-tertiary)] mt-2">
+                Your key is stored only in your browser's localStorage — never sent anywhere except Google's API.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section>
           <h2 className="text-base font-semibold text-[var(--text-primary)] mb-4">Search Providers</h2>
           <div className="rounded-xl border border-[var(--border-primary)] bg-[var(--bg-primary)] p-4">
-            <p className="text-xs text-[var(--text-tertiary)] mb-3">Results are fetched from these sources in parallel — no API keys needed, all processing happens on your device.</p>
+            <p className="text-xs text-[var(--text-tertiary)] mb-3">Results are fetched from these sources in parallel — no API keys needed (except optional YouTube), all processing happens on your device.</p>
             <div className="flex flex-wrap gap-2">
               {[
                 { name: 'Wikipedia', color: 'var(--color-blue-600)' },
@@ -275,6 +331,8 @@ export function SettingsPage() {
                 { name: 'Stack Overflow', color: '#f97316' },
                 { name: 'Hacker News', color: '#ff6600' },
                 { name: 'Wikidata', color: '#339966' },
+                { name: 'Piped', color: '#a855f7' },
+                { name: 'YouTube', color: '#ff0000' },
               ].map(({ name, color }) => (
                 <span key={name} className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--bg-secondary)] text-[var(--text-secondary)]">
                   <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: color }} />
@@ -290,7 +348,7 @@ export function SettingsPage() {
           <div className="rounded-xl border border-[var(--border-primary)] bg-[var(--bg-primary)] p-4 space-y-2">
             <div className="flex justify-between text-sm">
               <span className="text-[var(--text-tertiary)]">Version</span>
-              <span className="text-[var(--text-primary)] font-medium">1.7.0</span>
+              <span className="text-[var(--text-primary)] font-medium">1.8.0</span>
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-[var(--text-tertiary)]">Built by</span>

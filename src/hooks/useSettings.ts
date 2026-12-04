@@ -7,6 +7,7 @@ export interface AppSettings {
   openInNewTab: boolean;
   language: string;
   region: string;
+  youtubeApiKey: string;
 }
 
 const STORAGE_KEY = 'dhurta-search-settings';
@@ -18,6 +19,7 @@ const defaults: AppSettings = {
   openInNewTab: false,
   language: 'en',
   region: 'all',
+  youtubeApiKey: '',
 };
 
 function load(): AppSettings {

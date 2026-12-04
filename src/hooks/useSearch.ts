@@ -10,6 +10,8 @@ import { ArchiveOrgProvider } from '../providers/archiveorg';
 import { StackExchangeProvider } from '../providers/stackexchange';
 import { HackerNewsProvider } from '../providers/hackernews';
 import { WikidataProvider } from '../providers/wikidata';
+import { InvidiousProvider } from '../providers/invidious';
+import { YouTubeProvider } from '../providers/youtube';
 import { addHistoryEntry } from '../cache/searchHistory';
 import { getSettings } from './useSettings';
 
@@ -23,6 +25,8 @@ function initProviders() {
   providerRegistry.register(new StackExchangeProvider());
   providerRegistry.register(new HackerNewsProvider());
   providerRegistry.register(new WikidataProvider());
+  providerRegistry.register(new InvidiousProvider());
+  providerRegistry.register(new YouTubeProvider());
 }
 
 initProviders();

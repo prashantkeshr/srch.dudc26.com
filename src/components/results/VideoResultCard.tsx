@@ -5,11 +5,29 @@ interface VideoResultCardProps {
 }
 
 export function VideoResultCard({ result }: VideoResultCardProps) {
+  const meta = result.metadata as Record<string, unknown> | undefined;
+  const channelName = result.channelName || (meta?.channelName as string) || result.author || '';
+  const viewCount = result.viewCount ?? (meta?.viewCount as number | undefined);
+  const platform = result.platform || (meta?.platform as string) || '';
+  const isShort = result.isShortForm ?? (meta?.isShortForm as boolean | undefined);
+
   const formatDuration = (seconds?: number) => {
     if (!seconds) return null;
+    if (seconds >= 3600) {
+      const h = Math.floor(seconds / 3600);
+      const m = Math.floor((seconds % 3600) / 60);
+      const s = seconds % 60;
+      return `${h}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    }
     const m = Math.floor(seconds / 60);
     const s = seconds % 60;
     return `${m}:${s.toString().padStart(2, '0')}`;
+  };
+
+  const formatViewCount = (count: number) => {
+    if (count >= 1_000_000) return `${(count / 1_000_000).toFixed(1)}M views`;
+    if (count >= 1_000) return `${(count / 1_000).toFixed(1)}K views`;
+    return `${count.toLocaleString()} views`;
   };
 
   return (
@@ -32,24 +50,39 @@ export function VideoResultCard({ result }: VideoResultCardProps) {
             {formatDuration(result.duration)}
           </span>
         )}
+        {isShort && (
+          <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-600 text-white">
+            SHORT
+          </span>
+        )}
       </div>
 
       <div className="flex-1 min-w-0 py-0.5">
         <h3 className="text-base font-medium text-[var(--text-primary)] group-hover:text-[var(--color-blue-600)] line-clamp-2 leading-snug transition-colors">
           {result.title}
         </h3>
-        {result.channelName && (
-          <p className="mt-1 text-xs text-[var(--text-tertiary)]">{result.channelName}</p>
+        {channelName && (
+          <p className="mt-1 text-xs text-[var(--text-tertiary)] flex items-center gap-1.5">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" className="shrink-0 opacity-60"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
+            {channelName}
+          </p>
         )}
         {result.description && (
           <p className="mt-1.5 text-sm text-[var(--text-secondary)] line-clamp-2">{result.description}</p>
         )}
         <div className="mt-2 flex items-center gap-3 text-xs text-[var(--text-tertiary)]">
-          {result.viewCount != null && <span>{result.viewCount.toLocaleString()} views</span>}
+          {viewCount != null && viewCount > 0 && <span>{formatViewCount(viewCount)}</span>}
           {result.publishedAt && (
             <span>{new Date(result.publishedAt).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}</span>
           )}
-          {result.platform && <span className="capitalize">{result.platform}</span>}
+          {platform && (
+            <span className="inline-flex items-center gap-1 capitalize">
+              {platform === 'youtube' && (
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" className="text-red-600"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814z"/><polygon points="9.545 15.568 15.818 12 9.545 8.432" fill="white"/></svg>
+              )}
+              {platform}
+            </span>
+          )}
         </div>
       </div>
     </a>
