@@ -2,6 +2,7 @@ import { providerRegistry } from '../../providers/registry';
 import type { SearchCategory, SearchFilters, SearchResult, KnowledgeResult } from '../../types/search';
 import type { ProviderSearchResponse } from '../../providers/base/types';
 import { WikimediaProvider } from '../../providers/wikimedia';
+import { getCached, setCache } from '../../cache/searchCache';
 
 interface OrchestratorResult {
   results: SearchResult[];
@@ -10,6 +11,7 @@ interface OrchestratorResult {
   searchTime: number;
   suggestions: string[];
   hasMore: boolean;
+  fromCache?: boolean;
 }
 
 export async function orchestrateSearch(
@@ -19,6 +21,11 @@ export async function orchestrateSearch(
   page: number,
   signal?: AbortSignal
 ): Promise<OrchestratorResult> {
+  const cached = await getCached(query, category, page);
+  if (cached) {
+    return { ...cached, fromCache: true };
+  }
+
   const start = performance.now();
   const providers = providerRegistry.getForCategory(category);
 
@@ -63,7 +70,7 @@ export async function orchestrateSearch(
   const searchTime = Math.round(performance.now() - start);
   const uniqueSuggestions = [...new Set(allSuggestions)].slice(0, 8);
 
-  return {
+  const result: OrchestratorResult = {
     results: ranked,
     knowledgePanel: knowledgePanel ?? undefined,
     totalResults,
@@ -71,6 +78,19 @@ export async function orchestrateSearch(
     suggestions: uniqueSuggestions,
     hasMore,
   };
+
+  if (ranked.length > 0) {
+    setCache(query, category, page, {
+      results: ranked,
+      knowledgePanel: knowledgePanel ?? undefined,
+      totalResults,
+      searchTime,
+      suggestions: uniqueSuggestions,
+      hasMore,
+    });
+  }
+
+  return result;
 }
 
 function deduplicateResults(results: SearchResult[]): SearchResult[] {

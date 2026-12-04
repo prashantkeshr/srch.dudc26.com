@@ -20,7 +20,7 @@ export function ResultsPage() {
   const cat = (params.get('cat') ?? 'all') as SearchCategory;
   const validCat = VALID_CATEGORIES.includes(cat as typeof VALID_CATEGORIES[number]) ? cat : 'all';
 
-  const { results, isLoading, error, knowledgePanel, totalResults, searchTime, suggestions, hasMore, search, loadMore } = useSearch();
+  const { results, isLoading, error, knowledgePanel, totalResults, searchTime, fromCache, suggestions, hasMore, search, loadMore } = useSearch();
 
   useEffect(() => {
     if (q) search(q, validCat);
@@ -55,8 +55,22 @@ export function ResultsPage() {
     if (results.length === 0 && !isLoading) {
       return (
         <div className="py-20 text-center">
+          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-[var(--bg-secondary)] flex items-center justify-center">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-[var(--text-tertiary)]">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.35-4.35" />
+            </svg>
+          </div>
           <p className="text-lg text-[var(--text-secondary)]">No results found for &ldquo;{q}&rdquo;</p>
-          <p className="mt-2 text-sm text-[var(--text-tertiary)]">Try different keywords or check your spelling</p>
+          <p className="mt-2 text-sm text-[var(--text-tertiary)] max-w-sm mx-auto">
+            Results come from Wikipedia and open-source providers. Try different keywords, check your spelling, or switch categories.
+          </p>
+          <button
+            onClick={() => search(q, validCat)}
+            className="mt-4 px-4 py-2 text-sm font-medium text-[var(--color-blue-600)] border border-[var(--border-primary)] rounded-lg hover:bg-[var(--bg-secondary)] transition-colors"
+          >
+            Search again
+          </button>
         </div>
       );
     }
@@ -132,7 +146,7 @@ export function ResultsPage() {
       <main className="max-w-[1400px] mx-auto px-4 sm:px-6 py-6">
         <div className={`flex gap-8 ${validCat === 'images' ? '' : 'max-w-4xl'}`}>
           <div className="flex-1 min-w-0">
-            <SearchMeta totalResults={totalResults} searchTime={searchTime} />
+            <SearchMeta totalResults={totalResults} searchTime={searchTime} fromCache={fromCache} />
             {renderResults()}
 
             {hasMore && !isLoading && (

@@ -110,6 +110,7 @@ export interface SearchState {
   error?: string;
   totalResults?: number;
   searchTime?: number;
+  fromCache?: boolean;
   page: number;
   hasMore: boolean;
   suggestions: string[];

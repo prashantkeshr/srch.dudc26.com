@@ -63,6 +63,7 @@ export function useSearch() {
         knowledgePanel: result.knowledgePanel ?? prev.knowledgePanel,
         totalResults: result.totalResults,
         searchTime: result.searchTime,
+        fromCache: result.fromCache,
         suggestions: result.suggestions,
         hasMore: result.hasMore,
         isLoading: false,

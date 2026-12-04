@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, type FormEvent, type KeyboardEvent } from 'react';
 import { SearchIcon, XIcon, MicIcon, ArrowRightIcon } from '../common/Icons';
+import { useAutocomplete } from '../../hooks/useAutocomplete';
 
 interface SearchBarProps {
   initialQuery?: string;
@@ -9,12 +10,15 @@ interface SearchBarProps {
   autoFocus?: boolean;
 }
 
-export function SearchBar({ initialQuery = '', onSearch, suggestions = [], variant = 'hero', autoFocus = false }: SearchBarProps) {
+export function SearchBar({ initialQuery = '', onSearch, suggestions: externalSuggestions = [], variant = 'hero', autoFocus = false }: SearchBarProps) {
   const [query, setQuery] = useState(initialQuery);
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const { suggestions: autoSuggestions, fetchSuggestions, clearSuggestions } = useAutocomplete();
+
+  const suggestions = autoSuggestions.length > 0 ? autoSuggestions : externalSuggestions;
 
   useEffect(() => { setQuery(initialQuery); }, [initialQuery]);
 
@@ -33,6 +37,7 @@ export function SearchBar({ initialQuery = '', onSearch, suggestions = [], varia
     if (query.trim()) {
       onSearch(query.trim());
       setShowSuggestions(false);
+      clearSuggestions();
     }
   };
 
@@ -61,9 +66,9 @@ export function SearchBar({ initialQuery = '', onSearch, suggestions = [], varia
     <div ref={wrapperRef} className="relative w-full">
       <form onSubmit={handleSubmit}>
         <div className={`
-          flex items-center gap-3 rounded-full border transition-all duration-200
+          flex items-center gap-2 sm:gap-3 rounded-full border transition-all duration-200
           ${isHero
-            ? 'px-6 py-4 shadow-[var(--shadow-search)] border-[var(--border-primary)] bg-[var(--surface-search)] hover:shadow-[var(--shadow-md)] focus-within:shadow-[var(--shadow-lg)] focus-within:border-[var(--color-blue-500)]'
+            ? 'px-4 sm:px-6 py-3 sm:py-4 shadow-[var(--shadow-search)] border-[var(--border-primary)] bg-[var(--surface-search)] hover:shadow-[var(--shadow-md)] focus-within:shadow-[var(--shadow-lg)] focus-within:border-[var(--color-blue-500)]'
             : 'px-4 py-2.5 shadow-[var(--shadow-sm)] border-[var(--border-primary)] bg-[var(--surface-search)] focus-within:border-[var(--color-blue-500)]'
           }
         `}>
@@ -73,9 +78,11 @@ export function SearchBar({ initialQuery = '', onSearch, suggestions = [], varia
             type="text"
             value={query}
             onChange={(e) => {
-              setQuery(e.target.value);
-              setShowSuggestions(e.target.value.length > 0);
+              const val = e.target.value;
+              setQuery(val);
+              setShowSuggestions(val.length > 0);
               setSelectedIndex(-1);
+              fetchSuggestions(val);
             }}
             onFocus={() => query.length > 0 && suggestions.length > 0 && setShowSuggestions(true)}
             onKeyDown={handleKeyDown}
