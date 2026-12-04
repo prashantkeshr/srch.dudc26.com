@@ -2,15 +2,14 @@ import type { ImageResult } from '../../types/search';
 
 interface ImageResultCardProps {
   result: ImageResult;
+  onClick: () => void;
 }
 
-export function ImageResultCard({ result }: ImageResultCardProps) {
+export function ImageResultCard({ result, onClick }: ImageResultCardProps) {
   return (
-    <a
-      href={result.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="group block rounded-xl overflow-hidden bg-[var(--bg-secondary)] border border-[var(--border-primary)] hover:border-[var(--color-blue-500)] hover:shadow-[var(--shadow-md)] transition-all duration-200"
+    <button
+      onClick={onClick}
+      className="group block w-full text-left rounded-xl overflow-hidden bg-[var(--bg-secondary)] border border-[var(--border-primary)] hover:border-[var(--color-blue-500)] hover:shadow-[var(--shadow-md)] transition-all duration-200 cursor-pointer"
     >
       <div className="relative aspect-[4/3] bg-[var(--bg-tertiary)] overflow-hidden">
         <img
@@ -39,6 +38,6 @@ export function ImageResultCard({ result }: ImageResultCardProps) {
           </span>
         )}
       </div>
-    </a>
+    </button>
   );
 }

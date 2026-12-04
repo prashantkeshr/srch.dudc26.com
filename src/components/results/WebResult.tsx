@@ -1,11 +1,13 @@
 import type { SearchResult } from '../../types/search';
 import { ExternalLinkIcon } from '../common/Icons';
+import { getSettings } from '../../hooks/useSettings';
 
 interface WebResultProps {
   result: SearchResult;
 }
 
 export function WebResult({ result }: WebResultProps) {
+  const linkTarget = getSettings().openInNewTab ? '_blank' : '_self';
   const domain = (() => {
     try { return new URL(result.url).hostname.replace(/^www\./, ''); } catch { return ''; }
   })();
@@ -30,7 +32,7 @@ export function WebResult({ result }: WebResultProps) {
 
       <a
         href={result.url}
-        target="_blank"
+        target={linkTarget}
         rel="noopener noreferrer"
         className="inline-flex items-center gap-1.5 text-[var(--color-blue-600)] hover:underline"
       >

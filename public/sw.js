@@ -1,5 +1,5 @@
-const CACHE_NAME = 'dhurta-search-v1';
-const STATIC_ASSETS = ['/', '/index.html', '/manifest.json', '/favicon.svg'];
+const CACHE_NAME = 'dhurta-search-v2';
+const STATIC_ASSETS = ['/', '/index.html', '/manifest.json', '/favicon.svg', '/offline.html'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -20,18 +20,35 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
 
-  // Skip non-GET and cross-origin
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
 
-  // Network-first for HTML (SPA navigation)
   if (e.request.mode === 'navigate') {
     e.respondWith(
-      fetch(e.request).catch(() => caches.match('/index.html'))
+      fetch(e.request)
+        .then((response) => {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone));
+          return response;
+        })
+        .catch(() => caches.match('/offline.html').then((r) => r || caches.match('/index.html')))
     );
     return;
   }
 
-  // Cache-first for static assets
+  if (url.pathname.match(/\.(js|css|svg|png|jpg|woff2?)$/)) {
+    e.respondWith(
+      caches.match(e.request).then((cached) => {
+        const fetchPromise = fetch(e.request).then((response) => {
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone));
+          return response;
+        });
+        return cached || fetchPromise;
+      })
+    );
+    return;
+  }
+
   e.respondWith(
     caches.match(e.request).then((cached) => cached || fetch(e.request))
   );

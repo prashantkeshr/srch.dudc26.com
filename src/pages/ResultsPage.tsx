@@ -1,8 +1,10 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Header } from '../components/layout/Header';
 import { WebResult } from '../components/results/WebResult';
 import { ImageResultCard } from '../components/results/ImageResultCard';
+import { ImageLightbox } from '../components/results/ImageLightbox';
+import { InstantAnswerCard } from '../components/results/InstantAnswer';
 import { VideoResultCard } from '../components/results/VideoResultCard';
 import { NewsResultCard } from '../components/results/NewsResultCard';
 import { KnowledgePanel } from '../components/results/KnowledgePanel';
@@ -10,6 +12,7 @@ import { SearchMeta } from '../components/results/SearchMeta';
 import { SearchFiltersBar } from '../components/results/SearchFilters';
 import { LoadingState, ImageLoadingState, ErrorState } from '../components/results/LoadingState';
 import { useSearch } from '../hooks/useSearch';
+import { getInstantAnswer } from '../engines/instant/answers';
 import type { SearchCategory, SearchFilters, ImageResult, VideoResult, NewsResult } from '../types/search';
 
 const VALID_CATEGORIES = ['all', 'images', 'videos', 'news', 'shopping', 'ai', 'short_videos', 'more'] as const;
@@ -21,6 +24,8 @@ export function ResultsPage() {
   const cat = (params.get('cat') ?? 'all') as SearchCategory;
   const validCat = VALID_CATEGORIES.includes(cat as typeof VALID_CATEGORIES[number]) ? cat : 'all';
   const [filters, setFilters] = useState<SearchFilters>({ safeSearch: 'moderate' });
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const instantAnswer = useMemo(() => (q && validCat === 'all') ? getInstantAnswer(q) : null, [q, validCat]);
 
   const { results, isLoading, error, knowledgePanel, totalResults, searchTime, fromCache, suggestions, hasMore, search, loadMore } = useSearch();
 
@@ -86,8 +91,8 @@ export function ResultsPage() {
       case 'images':
         return (
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-            {results.map((r) => (
-              <ImageResultCard key={r.id} result={r as ImageResult} />
+            {results.map((r, i) => (
+              <ImageResultCard key={r.id} result={r as ImageResult} onClick={() => setLightboxIndex(i)} />
             ))}
           </div>
         );
@@ -155,6 +160,7 @@ export function ResultsPage() {
           <div className="flex-1 min-w-0">
             <SearchMeta totalResults={totalResults} searchTime={searchTime} fromCache={fromCache} />
             <SearchFiltersBar filters={filters} onChange={handleFilterChange} />
+            {instantAnswer && <InstantAnswerCard answer={instantAnswer} />}
             {renderResults()}
 
             {hasMore && !isLoading && (
@@ -182,6 +188,15 @@ export function ResultsPage() {
           )}
         </div>
       </main>
+
+      {validCat === 'images' && lightboxIndex !== null && results[lightboxIndex] && (
+        <ImageLightbox
+          image={results[lightboxIndex] as ImageResult}
+          onClose={() => setLightboxIndex(null)}
+          onPrev={lightboxIndex > 0 ? () => setLightboxIndex(lightboxIndex - 1) : undefined}
+          onNext={lightboxIndex < results.length - 1 ? () => setLightboxIndex(lightboxIndex + 1) : undefined}
+        />
+      )}
     </div>
   );
 }

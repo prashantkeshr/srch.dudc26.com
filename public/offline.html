@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Offline — Dhurta Search</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:Inter,system-ui,sans-serif;background:#060c1e;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:2rem}
+  .icon{width:80px;height:80px;margin:0 auto 1.5rem;border-radius:1.25rem;background:linear-gradient(135deg,#2563eb,#06b6d4);display:flex;align-items:center;justify-content:center}
+  .icon span{color:#fff;font-weight:700;font-size:2rem}
+  h1{font-size:1.75rem;font-weight:700;margin-bottom:.5rem;background:linear-gradient(to right,#2563eb,#06b6d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+  p{color:#a3a3a3;font-size:.875rem;max-width:24rem;margin:0 auto;line-height:1.6}
+  button{margin-top:1.5rem;padding:.75rem 2rem;border-radius:9999px;border:1px solid #193255;background:transparent;color:#3b82f6;font-size:.875rem;font-weight:500;cursor:pointer;transition:background .2s}
+  button:hover{background:#0a1628}
+</style>
+</head>
+<body>
+<div>
+  <div class="icon"><span>D</span></div>
+  <h1>You're Offline</h1>
+  <p>Dhurta Search needs an internet connection to fetch results. Check your connection and try again.</p>
+  <button onclick="location.reload()">Retry</button>
+</div>
+</body>
+</html>
