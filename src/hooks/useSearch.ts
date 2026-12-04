@@ -6,14 +6,14 @@ import { SearXNGProvider } from '../providers/searxng';
 import { WikimediaProvider } from '../providers/wikimedia';
 import { OpenverseProvider } from '../providers/openverse';
 
-let providersInitialized = false;
 function initProviders() {
-  if (providersInitialized) return;
+  if (providerRegistry.getAll().length > 0) return;
   providerRegistry.register(new SearXNGProvider());
   providerRegistry.register(new WikimediaProvider());
   providerRegistry.register(new OpenverseProvider());
-  providersInitialized = true;
 }
+
+initProviders();
 
 const defaultState: SearchState = {
   query: '',
@@ -30,7 +30,9 @@ export function useSearch() {
   const [state, setState] = useState<SearchState>(defaultState);
   const abortRef = useRef<AbortController | null>(null);
 
-  useEffect(() => { initProviders(); }, []);
+  useEffect(() => {
+    return () => { abortRef.current?.abort(); };
+  }, []);
 
   const search = useCallback(async (query: string, category: SearchCategory, filters: SearchFilters = {}, page = 1) => {
     if (!query.trim()) return;

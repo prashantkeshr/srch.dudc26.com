@@ -16,14 +16,18 @@ export class WikimediaProvider implements SearchProvider {
     const url = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&origin=*&srlimit=5&srprop=snippet|titlesnippet|timestamp`;
 
     try {
-      const res = await fetch(url, { signal });
+      const timeoutSignal = AbortSignal.timeout(this.config.timeout ?? 6000);
+      const combinedSignal = signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal;
+      const res = await fetch(url, { signal: combinedSignal });
       if (!res.ok) throw new Error(`Wikipedia returned ${res.status}`);
       const data = await res.json();
       const items = data.query?.search ?? [];
 
       const results: SearchResult[] = items.map((item: Record<string, unknown>, i: number): SearchResult => {
         const title = String(item.title ?? '');
-        const snippet = String(item.snippet ?? '').replace(/<[^>]*>/g, '');
+        const rawSnippet = String(item.snippet ?? '').replace(/<[^>]*>/g, '');
+        const doc = new DOMParser().parseFromString(rawSnippet, 'text/html');
+        const snippet = doc.body.textContent ?? rawSnippet;
         return {
           id: `wiki-${i}`,
           title,
@@ -51,7 +55,9 @@ export class WikimediaProvider implements SearchProvider {
   async getKnowledge(query: string, signal?: AbortSignal): Promise<KnowledgeResult | null> {
     const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(query.replace(/ /g, '_'))}`;
     try {
-      const res = await fetch(url, { signal, headers: { Accept: 'application/json' } });
+      const timeoutSignal = AbortSignal.timeout(this.config.timeout ?? 6000);
+      const combinedSignal = signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal;
+      const res = await fetch(url, { signal: combinedSignal, headers: { Accept: 'application/json' } });
       if (!res.ok) return null;
       const data = await res.json();
       if (data.type === 'disambiguation' || !data.extract) return null;

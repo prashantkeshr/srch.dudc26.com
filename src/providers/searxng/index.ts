@@ -12,7 +12,7 @@ export class SearXNGProvider implements SearchProvider {
     id: 'searxng',
     name: 'SearXNG',
     enabled: true,
-    timeout: 8000,
+    timeout: 5000,
     categories: ['all', 'images', 'videos', 'news'],
   };
 
@@ -64,8 +64,11 @@ export class SearXNGProvider implements SearchProvider {
     }
 
     try {
+      const timeoutSignal = AbortSignal.timeout(this.config.timeout ?? 8000);
+      const combinedSignal = signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal;
+
       const response = await fetch(url.toString(), {
-        signal,
+        signal: combinedSignal,
         headers: { Accept: 'application/json' },
       });
 

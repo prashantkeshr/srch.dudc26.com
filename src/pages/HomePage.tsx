@@ -13,7 +13,7 @@ export function HomePage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg-primary)]">
-      <header className="flex justify-end items-center gap-1 p-4">
+      <header className="relative z-10 flex justify-end items-center gap-1 p-4">
         <button
           onClick={toggleTheme}
           className="p-2 rounded-lg text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-colors"

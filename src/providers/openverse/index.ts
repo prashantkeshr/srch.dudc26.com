@@ -29,7 +29,9 @@ export class OpenverseProvider implements SearchProvider {
     }
 
     try {
-      const res = await fetch(url.toString(), { signal });
+      const timeoutSignal = AbortSignal.timeout(this.config.timeout ?? 8000);
+      const combinedSignal = signal ? AbortSignal.any([signal, timeoutSignal]) : timeoutSignal;
+      const res = await fetch(url.toString(), { signal: combinedSignal });
       if (!res.ok) throw new Error(`Openverse returned ${res.status}`);
       const data = await res.json();
 
