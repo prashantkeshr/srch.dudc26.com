@@ -5,8 +5,8 @@ const API_URL = 'https://en.wikipedia.org/w/api.php';
 
 export function useAutocomplete() {
   const [suggestions, setSuggestions] = useState<string[]>([]);
-  const timerRef = useRef<ReturnType<typeof setTimeout>>();
-  const abortRef = useRef<AbortController>();
+  const timerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const abortRef = useRef<AbortController>(undefined);
 
   const fetchSuggestions = useCallback((query: string) => {
     clearTimeout(timerRef.current);

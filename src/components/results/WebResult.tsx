@@ -14,7 +14,7 @@ export function WebResult({ result, query, focused }: WebResultProps) {
   const linkTarget = getSettings().openInNewTab ? '_blank' : '_self';
   const [faviconError, setFaviconError] = useState(false);
   const domain = (() => {
-    try { return new URL(result.url).hostname.replace(/^www\./, ''); } catch { return ''; }
+    try { return new URL(result.url ?? '').hostname.replace(/^www\./, ''); } catch { return ''; }
   })();
 
   const favicon = result.favicon ?? (result.url ? `https://www.google.com/s2/favicons?domain=${domain}&sz=32` : undefined);

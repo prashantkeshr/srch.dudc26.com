@@ -218,10 +218,10 @@ export function ResultsPage() {
 
             {!isLoading && results.length > 0 && (
               <SearchStats
-                totalResults={totalResults}
-                searchTime={searchTime}
+                totalResults={totalResults ?? 0}
+                searchTime={searchTime ?? 0}
                 resultCount={results.length}
-                fromCache={fromCache}
+                fromCache={fromCache ?? false}
                 query={q}
               />
             )}
