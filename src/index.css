@@ -59,6 +59,7 @@
   --tab-inactive: #525252;
   --color-cyan-50: #ecfeff;
   --color-cyan-200: #a5f3fc;
+  --color-blue-50: #eff6ff;
   color-scheme: light;
 }
 
@@ -87,6 +88,7 @@
   --tab-inactive: #a3a3a3;
   --color-cyan-50: #0a2338;
   --color-cyan-200: #164e63;
+  --color-blue-50: #0a1e3d;
   color-scheme: dark;
 }
 
@@ -116,6 +118,7 @@
     --tab-inactive: #a3a3a3;
     --color-cyan-50: #0a2338;
     --color-cyan-200: #164e63;
+    --color-blue-50: #0a1e3d;
     color-scheme: dark;
   }
 }

@@ -1,9 +1,28 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme';
+import { useSettings } from '../hooks/useSettings';
 import { SunIcon, MoonIcon } from '../components/common/Icons';
+import { clearCache } from '../cache/searchCache';
+import { clearHistory } from '../cache/searchHistory';
 
 export function SettingsPage() {
-  const { theme, setTheme, isDark } = useTheme();
+  const { theme, setTheme } = useTheme();
+  const { settings, update } = useSettings();
+  const [cacheCleared, setCacheCleared] = useState(false);
+  const [historyCleared, setHistoryCleared] = useState(false);
+
+  const handleClearCache = async () => {
+    await clearCache();
+    setCacheCleared(true);
+    setTimeout(() => setCacheCleared(false), 2000);
+  };
+
+  const handleClearHistory = async () => {
+    await clearHistory();
+    setHistoryCleared(true);
+    setTimeout(() => setHistoryCleared(false), 2000);
+  };
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)]">
@@ -63,7 +82,8 @@ export function SettingsPage() {
                 <p className="text-xs text-[var(--text-tertiary)] mt-0.5">Filter explicit content from results</p>
               </div>
               <select
-                defaultValue="moderate"
+                value={settings.safeSearch}
+                onChange={(e) => update('safeSearch', e.target.value as 'off' | 'moderate' | 'strict')}
                 className="px-3 py-1.5 rounded-lg text-sm bg-[var(--bg-secondary)] border border-[var(--border-primary)] text-[var(--text-primary)] outline-none focus:border-[var(--color-blue-500)]"
               >
                 <option value="off">Off</option>
@@ -78,7 +98,8 @@ export function SettingsPage() {
                 <p className="text-xs text-[var(--text-tertiary)] mt-0.5">Starting search category</p>
               </div>
               <select
-                defaultValue="all"
+                value={settings.defaultCategory}
+                onChange={(e) => update('defaultCategory', e.target.value)}
                 className="px-3 py-1.5 rounded-lg text-sm bg-[var(--bg-secondary)] border border-[var(--border-primary)] text-[var(--text-primary)] outline-none focus:border-[var(--color-blue-500)]"
               >
                 <option value="all">All</option>
@@ -86,6 +107,63 @@ export function SettingsPage() {
                 <option value="videos">Videos</option>
                 <option value="news">News</option>
               </select>
+            </div>
+
+            <div className="p-4 flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-[var(--text-primary)]">Open links in new tab</p>
+                <p className="text-xs text-[var(--text-tertiary)] mt-0.5">Open search results in a new browser tab</p>
+              </div>
+              <button
+                onClick={() => update('openInNewTab', !settings.openInNewTab)}
+                className={`w-11 h-6 rounded-full transition-colors relative ${settings.openInNewTab ? 'bg-[var(--color-blue-600)]' : 'bg-[var(--bg-tertiary)]'}`}
+              >
+                <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${settings.openInNewTab ? 'translate-x-5' : ''}`} />
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2 className="text-base font-semibold text-[var(--text-primary)] mb-4">History & Cache</h2>
+          <div className="rounded-xl border border-[var(--border-primary)] bg-[var(--bg-primary)] divide-y divide-[var(--border-primary)]">
+            <div className="p-4 flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-[var(--text-primary)]">Save search history</p>
+                <p className="text-xs text-[var(--text-tertiary)] mt-0.5">Show recent searches on the home page</p>
+              </div>
+              <button
+                onClick={() => update('searchHistory', !settings.searchHistory)}
+                className={`w-11 h-6 rounded-full transition-colors relative ${settings.searchHistory ? 'bg-[var(--color-blue-600)]' : 'bg-[var(--bg-tertiary)]'}`}
+              >
+                <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${settings.searchHistory ? 'translate-x-5' : ''}`} />
+              </button>
+            </div>
+
+            <div className="p-4 flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-[var(--text-primary)]">Clear search history</p>
+                <p className="text-xs text-[var(--text-tertiary)] mt-0.5">Remove all saved searches from your device</p>
+              </div>
+              <button
+                onClick={handleClearHistory}
+                className="px-4 py-1.5 rounded-lg text-sm font-medium border border-[var(--border-primary)] text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] transition-colors"
+              >
+                {historyCleared ? 'Cleared!' : 'Clear'}
+              </button>
+            </div>
+
+            <div className="p-4 flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-[var(--text-primary)]">Clear search cache</p>
+                <p className="text-xs text-[var(--text-tertiary)] mt-0.5">Remove cached search results (30-min TTL)</p>
+              </div>
+              <button
+                onClick={handleClearCache}
+                className="px-4 py-1.5 rounded-lg text-sm font-medium border border-[var(--border-primary)] text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] transition-colors"
+              >
+                {cacheCleared ? 'Cleared!' : 'Clear'}
+              </button>
             </div>
           </div>
         </section>
@@ -111,11 +189,30 @@ export function SettingsPage() {
         </section>
 
         <section>
+          <h2 className="text-base font-semibold text-[var(--text-primary)] mb-4">Keyboard Shortcuts</h2>
+          <div className="rounded-xl border border-[var(--border-primary)] bg-[var(--bg-primary)] divide-y divide-[var(--border-primary)]">
+            {[
+              { keys: '/', desc: 'Focus search bar' },
+              { keys: 'Esc', desc: 'Clear suggestions / close dropdown' },
+              { keys: '↑ ↓', desc: 'Navigate suggestions' },
+              { keys: 'Enter', desc: 'Search or select suggestion' },
+            ].map(({ keys, desc }) => (
+              <div key={keys} className="p-4 flex items-center justify-between">
+                <span className="text-sm text-[var(--text-secondary)]">{desc}</span>
+                <kbd className="px-2.5 py-1 rounded-md text-xs font-mono font-medium bg-[var(--bg-secondary)] border border-[var(--border-primary)] text-[var(--text-primary)]">
+                  {keys}
+                </kbd>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section>
           <h2 className="text-base font-semibold text-[var(--text-primary)] mb-4">About</h2>
           <div className="rounded-xl border border-[var(--border-primary)] bg-[var(--bg-primary)] p-4 space-y-2">
             <div className="flex justify-between text-sm">
               <span className="text-[var(--text-tertiary)]">Version</span>
-              <span className="text-[var(--text-primary)] font-medium">1.0.0</span>
+              <span className="text-[var(--text-primary)] font-medium">1.2.0</span>
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-[var(--text-tertiary)]">Built by</span>

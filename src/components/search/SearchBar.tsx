@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, type FormEvent, type KeyboardEvent } from 'react';
 import { SearchIcon, XIcon, MicIcon, ArrowRightIcon } from '../common/Icons';
 import { useAutocomplete } from '../../hooks/useAutocomplete';
+import { useVoiceSearch } from '../../hooks/useVoiceSearch';
 
 interface SearchBarProps {
   initialQuery?: string;
@@ -17,10 +18,27 @@ export function SearchBar({ initialQuery = '', onSearch, suggestions: externalSu
   const inputRef = useRef<HTMLInputElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const { suggestions: autoSuggestions, fetchSuggestions, clearSuggestions } = useAutocomplete();
+  const { isListening, isSupported: voiceSupported, startListening, stopListening } = useVoiceSearch((transcript) => {
+    setQuery(transcript);
+    onSearch(transcript);
+  });
 
   const suggestions = autoSuggestions.length > 0 ? autoSuggestions : externalSuggestions;
 
   useEffect(() => { setQuery(initialQuery); }, [initialQuery]);
+
+  useEffect(() => {
+    const handler = (e: globalThis.KeyboardEvent) => {
+      if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        const tag = (e.target as HTMLElement).tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        e.preventDefault();
+        inputRef.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', handler);
+    return () => document.removeEventListener('keydown', handler);
+  }, []);
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -102,9 +120,16 @@ export function SearchBar({ initialQuery = '', onSearch, suggestions: externalSu
               <XIcon size={isHero ? 18 : 16} />
             </button>
           )}
-          <button type="button" className="text-[var(--text-tertiary)] hover:text-[var(--color-blue-500)] transition-colors">
-            <MicIcon size={isHero ? 22 : 18} />
-          </button>
+          {voiceSupported && (
+            <button
+              type="button"
+              onClick={isListening ? stopListening : startListening}
+              className={`transition-colors ${isListening ? 'text-red-500 animate-pulse' : 'text-[var(--text-tertiary)] hover:text-[var(--color-blue-500)]'}`}
+              title={isListening ? 'Stop listening' : 'Voice search'}
+            >
+              <MicIcon size={isHero ? 22 : 18} />
+            </button>
+          )}
           {isHero && (
             <button
               type="submit"

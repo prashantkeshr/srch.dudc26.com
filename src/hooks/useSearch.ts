@@ -5,6 +5,8 @@ import { providerRegistry } from '../providers/registry';
 import { SearXNGProvider } from '../providers/searxng';
 import { WikimediaProvider } from '../providers/wikimedia';
 import { OpenverseProvider } from '../providers/openverse';
+import { addHistoryEntry } from '../cache/searchHistory';
+import { getSettings } from './useSettings';
 
 function initProviders() {
   if (providerRegistry.getAll().length > 0) return;
@@ -53,7 +55,12 @@ export function useSearch() {
     }));
 
     try {
-      const result = await orchestrateSearch(query, category, { ...state.filters, ...filters }, page, controller.signal);
+      const appSettings = getSettings();
+      const mergedFilters = { ...state.filters, safeSearch: appSettings.safeSearch as SearchFilters['safeSearch'], ...filters };
+      if (page === 1 && appSettings.searchHistory) {
+        addHistoryEntry(query, category).catch(() => {});
+      }
+      const result = await orchestrateSearch(query, category, mergedFilters, page, controller.signal);
 
       if (controller.signal.aborted) return;
 

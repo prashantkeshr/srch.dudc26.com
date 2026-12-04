@@ -1,4 +1,4 @@
-import { useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Header } from '../components/layout/Header';
 import { WebResult } from '../components/results/WebResult';
@@ -7,9 +7,10 @@ import { VideoResultCard } from '../components/results/VideoResultCard';
 import { NewsResultCard } from '../components/results/NewsResultCard';
 import { KnowledgePanel } from '../components/results/KnowledgePanel';
 import { SearchMeta } from '../components/results/SearchMeta';
+import { SearchFiltersBar } from '../components/results/SearchFilters';
 import { LoadingState, ImageLoadingState, ErrorState } from '../components/results/LoadingState';
 import { useSearch } from '../hooks/useSearch';
-import type { SearchCategory, ImageResult, VideoResult, NewsResult } from '../types/search';
+import type { SearchCategory, SearchFilters, ImageResult, VideoResult, NewsResult } from '../types/search';
 
 const VALID_CATEGORIES = ['all', 'images', 'videos', 'news', 'shopping', 'ai', 'short_videos', 'more'] as const;
 
@@ -19,12 +20,18 @@ export function ResultsPage() {
   const q = params.get('q') ?? '';
   const cat = (params.get('cat') ?? 'all') as SearchCategory;
   const validCat = VALID_CATEGORIES.includes(cat as typeof VALID_CATEGORIES[number]) ? cat : 'all';
+  const [filters, setFilters] = useState<SearchFilters>({ safeSearch: 'moderate' });
 
   const { results, isLoading, error, knowledgePanel, totalResults, searchTime, fromCache, suggestions, hasMore, search, loadMore } = useSearch();
 
   useEffect(() => {
-    if (q) search(q, validCat);
+    if (q) search(q, validCat, filters);
   }, [q, validCat]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleFilterChange = useCallback((newFilters: SearchFilters) => {
+    setFilters(newFilters);
+    if (q) search(q, validCat, newFilters);
+  }, [q, validCat, search]);
 
   const handleSearch = useCallback((query: string) => {
     setParams({ q: query, cat: validCat });
@@ -147,6 +154,7 @@ export function ResultsPage() {
         <div className={`flex gap-8 ${validCat === 'images' ? '' : 'max-w-4xl'}`}>
           <div className="flex-1 min-w-0">
             <SearchMeta totalResults={totalResults} searchTime={searchTime} fromCache={fromCache} />
+            <SearchFiltersBar filters={filters} onChange={handleFilterChange} />
             {renderResults()}
 
             {hasMore && !isLoading && (
