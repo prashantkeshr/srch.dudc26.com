@@ -1,10 +1,12 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme';
 import { useSettings } from '../hooks/useSettings';
 import { SunIcon, MoonIcon } from '../components/common/Icons';
 import { clearCache } from '../cache/searchCache';
 import { clearHistory } from '../cache/searchHistory';
+import { loadAISettings, saveAISettings, detectAvailableProviders, getOllamaAI } from '../ai';
+import type { AIProviderStatus } from '../ai';
 
 export function SettingsPage() {
   const { theme, setTheme } = useTheme();
@@ -12,6 +14,26 @@ export function SettingsPage() {
   const [cacheCleared, setCacheCleared] = useState(false);
   const [historyCleared, setHistoryCleared] = useState(false);
   const [showApiKey, setShowApiKey] = useState(false);
+  const [aiSettings, setAiSettingsState] = useState(loadAISettings);
+  const [browserAIStatus, setBrowserAIStatus] = useState<AIProviderStatus | null>(null);
+  const [ollamaAIStatus, setOllamaAIStatus] = useState<AIProviderStatus | null>(null);
+  const [ollamaModels, setOllamaModels] = useState<string[]>([]);
+
+  useEffect(() => {
+    detectAvailableProviders().then(({ browser, ollama }) => {
+      setBrowserAIStatus(browser);
+      setOllamaAIStatus(ollama);
+      if (ollama.available) getOllamaAI().listModels().then(setOllamaModels);
+    });
+  }, []);
+
+  const updateAI = (key: string, value: string | boolean) => {
+    setAiSettingsState(prev => {
+      const next = { ...prev, [key]: value };
+      saveAISettings(next);
+      return next;
+    });
+  };
 
   const handleClearCache = async () => {
     await clearCache();
@@ -263,6 +285,86 @@ export function SettingsPage() {
         </section>
 
         <section>
+          <h2 className="text-base font-semibold text-[var(--text-primary)] mb-4">AI Mode</h2>
+          <div className="rounded-xl border border-[var(--border-primary)] bg-[var(--bg-primary)] divide-y divide-[var(--border-primary)]">
+            <div className="p-4 flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-[var(--text-primary)]">AI Provider</p>
+                <p className="text-xs text-[var(--text-tertiary)] mt-0.5">Choose how AI summaries are generated</p>
+              </div>
+              <select
+                value={aiSettings.provider}
+                onChange={(e) => updateAI('provider', e.target.value)}
+                className="px-3 py-1.5 rounded-lg text-sm bg-[var(--bg-secondary)] border border-[var(--border-primary)] text-[var(--text-primary)] outline-none focus:border-[var(--color-blue-500)]"
+              >
+                <option value="none">Disabled</option>
+                <option value="browser">Browser Built-in AI{browserAIStatus?.ready ? ' (Ready)' : browserAIStatus?.available ? '' : ' (N/A)'}</option>
+                <option value="ollama">Ollama{ollamaAIStatus?.ready ? ' (Connected)' : ''}</option>
+              </select>
+            </div>
+
+            {aiSettings.provider === 'browser' && (
+              <div className="p-4">
+                <div className="flex items-center gap-2 mb-1">
+                  <p className="text-sm font-medium text-[var(--text-primary)]">Browser AI Status</p>
+                  {browserAIStatus?.ready && <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 font-medium">Ready</span>}
+                </div>
+                <p className="text-xs text-[var(--text-tertiary)]">
+                  {browserAIStatus?.modelName ? `Model: ${browserAIStatus.modelName}` : browserAIStatus?.error || 'Checking...'}
+                </p>
+              </div>
+            )}
+
+            {aiSettings.provider === 'ollama' && (
+              <>
+                <div className="p-4 flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-[var(--text-primary)]">Ollama URL</p>
+                    <p className="text-xs text-[var(--text-tertiary)] mt-0.5">Address of your Ollama server</p>
+                  </div>
+                  <input
+                    type="text"
+                    value={aiSettings.ollamaUrl}
+                    onChange={(e) => updateAI('ollamaUrl', e.target.value)}
+                    className="w-56 px-3 py-1.5 rounded-lg text-sm bg-[var(--bg-secondary)] border border-[var(--border-primary)] text-[var(--text-primary)] outline-none focus:border-[var(--color-blue-500)] font-mono"
+                  />
+                </div>
+                <div className="p-4 flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-[var(--text-primary)]">Ollama Model</p>
+                    <p className="text-xs text-[var(--text-tertiary)] mt-0.5">
+                      {ollamaAIStatus?.ready ? 'Select from available models' : 'Type model name or connect Ollama first'}
+                    </p>
+                  </div>
+                  {ollamaModels.length > 0 ? (
+                    <select
+                      value={aiSettings.ollamaModel}
+                      onChange={(e) => updateAI('ollamaModel', e.target.value)}
+                      className="px-3 py-1.5 rounded-lg text-sm bg-[var(--bg-secondary)] border border-[var(--border-primary)] text-[var(--text-primary)] outline-none focus:border-[var(--color-blue-500)]"
+                    >
+                      {ollamaModels.map(m => <option key={m} value={m}>{m}</option>)}
+                    </select>
+                  ) : (
+                    <input
+                      type="text"
+                      value={aiSettings.ollamaModel}
+                      onChange={(e) => updateAI('ollamaModel', e.target.value)}
+                      placeholder="qwen3:1.7b"
+                      className="w-40 px-3 py-1.5 rounded-lg text-sm bg-[var(--bg-secondary)] border border-[var(--border-primary)] text-[var(--text-primary)] outline-none focus:border-[var(--color-blue-500)] font-mono"
+                    />
+                  )}
+                </div>
+                {ollamaAIStatus && !ollamaAIStatus.available && (
+                  <div className="p-4">
+                    <p className="text-xs text-amber-600 dark:text-amber-400">{ollamaAIStatus.error}</p>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+        </section>
+
+        <section>
           <h2 className="text-base font-semibold text-[var(--text-primary)] mb-4">API Keys</h2>
           <div className="rounded-xl border border-[var(--border-primary)] bg-[var(--bg-primary)] divide-y divide-[var(--border-primary)]">
             <div className="p-4">
@@ -348,7 +450,7 @@ export function SettingsPage() {
           <div className="rounded-xl border border-[var(--border-primary)] bg-[var(--bg-primary)] p-4 space-y-2">
             <div className="flex justify-between text-sm">
               <span className="text-[var(--text-tertiary)]">Version</span>
-              <span className="text-[var(--text-primary)] font-medium">1.8.0</span>
+              <span className="text-[var(--text-primary)] font-medium">1.9.0</span>
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-[var(--text-tertiary)]">Built by</span>

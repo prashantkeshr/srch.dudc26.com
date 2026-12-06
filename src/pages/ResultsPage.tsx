@@ -17,6 +17,7 @@ import { SearchStats } from '../components/results/SearchStats';
 import { SearchTips } from '../components/search/SearchTips';
 import { ExportResults } from '../components/results/ExportResults';
 import { LoadingState, ImageLoadingState, ErrorState } from '../components/results/LoadingState';
+import { AIMode } from '../components/ai/AIMode';
 import { useSearch } from '../hooks/useSearch';
 import { useInfiniteScroll } from '../hooks/useInfiniteScroll';
 import { usePageTitle } from '../hooks/usePageTitle';
@@ -59,14 +60,16 @@ export function ResultsPage() {
 
   useEffect(() => { setFocusedResult(-1); }, [q, validCat]);
 
+  const searchCat = validCat === 'ai' ? 'all' as SearchCategory : validCat;
+
   useEffect(() => {
-    if (q) search(q, validCat, filters);
-  }, [q, validCat]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (q) search(q, searchCat, filters);
+  }, [q, searchCat]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleFilterChange = useCallback((newFilters: SearchFilters) => {
     setFilters(newFilters);
-    if (q) search(q, validCat, newFilters);
-  }, [q, validCat, search]);
+    if (q) search(q, searchCat, newFilters);
+  }, [q, searchCat, search]);
 
   const handleSearch = useCallback((query: string) => {
     setParams({ q: query, cat: validCat });
@@ -91,7 +94,7 @@ export function ResultsPage() {
     }
 
     if (error) {
-      return <ErrorState message={error} onRetry={() => search(q, validCat)} />;
+      return <ErrorState message={error} onRetry={() => search(q, searchCat)} />;
     }
 
     if (results.length === 0 && !isLoading) {
@@ -108,7 +111,7 @@ export function ResultsPage() {
             Results come from Wikipedia and open-source providers. Try different keywords, check your spelling, or switch categories.
           </p>
           <button
-            onClick={() => search(q, validCat)}
+            onClick={() => search(q, searchCat)}
             className="mt-4 px-4 py-2 text-sm font-medium text-[var(--color-blue-600)] border border-[var(--border-primary)] rounded-lg hover:bg-[var(--bg-secondary)] transition-colors"
           >
             Search again
@@ -148,19 +151,9 @@ export function ResultsPage() {
 
       case 'ai':
         return (
-          <div className="max-w-2xl">
-            <div className="mb-6 p-5 rounded-2xl border border-[var(--color-cyan-200)] bg-gradient-to-br from-[var(--color-cyan-50)] to-transparent">
-              <div className="flex items-center gap-2 mb-3">
-                <span className="w-6 h-6 rounded-full bg-gradient-to-r from-[var(--color-blue-600)] to-[var(--color-cyan-500)] flex items-center justify-center">
-                  <span className="text-white text-xs font-bold">AI</span>
-                </span>
-                <span className="text-sm font-medium text-[var(--text-primary)]">AI Summary</span>
-              </div>
-              <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                AI-powered summaries require a local LLM connection. Connect an Ollama instance in Settings to enable this feature.
-              </p>
-            </div>
-            <div className="divide-y divide-[var(--border-primary)]">
+          <div>
+            <AIMode query={q} results={results} isLoading={isLoading} />
+            <div className="max-w-2xl divide-y divide-[var(--border-primary)]">
               {results.map((r, i) => <WebResult key={r.id} result={r} query={q} focused={i === focusedResult} />)}
             </div>
           </div>
