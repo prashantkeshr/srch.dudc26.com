@@ -97,11 +97,11 @@ export function SearchBar({ initialQuery = '', onSearch, suggestions: externalSu
         <div className={`
           flex items-center gap-2 sm:gap-3 rounded-full border transition-all duration-200
           ${isHero
-            ? 'px-4 sm:px-6 py-3 sm:py-4 shadow-[var(--shadow-search)] border-[var(--border-primary)] bg-[var(--surface-search)] hover:shadow-[var(--shadow-md)] focus-within:shadow-[var(--shadow-lg)] focus-within:border-[var(--color-blue-500)]'
+            ? 'px-4 sm:px-5 py-2.5 sm:py-3 shadow-[var(--shadow-search)] border-[var(--border-primary)] bg-[var(--surface-search)] hover:shadow-[var(--shadow-md)] focus-within:shadow-[var(--shadow-lg)] focus-within:border-[var(--color-blue-500)]'
             : 'px-4 py-2.5 shadow-[var(--shadow-sm)] border-[var(--border-primary)] bg-[var(--surface-search)] focus-within:border-[var(--color-blue-500)]'
           }
         `}>
-          <SearchIcon size={isHero ? 22 : 18} className="text-[var(--text-tertiary)] shrink-0" aria-hidden="true" />
+          <SearchIcon size={isHero ? 20 : 18} className="text-[var(--text-tertiary)] shrink-0" aria-hidden="true" />
           <input
             ref={inputRef}
             type="text"
@@ -123,7 +123,7 @@ export function SearchBar({ initialQuery = '', onSearch, suggestions: externalSu
             aria-activedescendant={selectedIndex >= 0 ? `suggestion-${selectedIndex}` : undefined}
             className={`
               flex-1 bg-transparent outline-none text-[var(--text-primary)] placeholder-[var(--text-tertiary)]
-              ${isHero ? 'text-lg' : 'text-sm'}
+              ${isHero ? 'text-base' : 'text-sm'}
             `}
           />
           {query && (
@@ -133,7 +133,7 @@ export function SearchBar({ initialQuery = '', onSearch, suggestions: externalSu
               className="text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors"
               aria-label="Clear search"
             >
-              <XIcon size={isHero ? 18 : 16} />
+              <XIcon size={isHero ? 16 : 14} />
             </button>
           )}
           {voiceSupported && (
@@ -144,7 +144,7 @@ export function SearchBar({ initialQuery = '', onSearch, suggestions: externalSu
               aria-label={isListening ? 'Stop listening' : 'Voice search'}
               title={isListening ? 'Stop listening' : 'Voice search'}
             >
-              <MicIcon size={isHero ? 22 : 18} />
+              <MicIcon size={isHero ? 20 : 18} />
             </button>
           )}
           {isHero && (

@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme';
 import { useSettings } from '../hooks/useSettings';
+import { useHomeSettings } from '../hooks/useHomeSettings';
+import { SEARCH_ENGINES, getEngineById } from '../data/searchEngines';
 import { SunIcon, MoonIcon } from '../components/common/Icons';
 import { clearCache } from '../cache/searchCache';
 import { clearHistory } from '../cache/searchHistory';
@@ -18,6 +20,7 @@ export function SettingsPage() {
   const [browserAIStatus, setBrowserAIStatus] = useState<AIProviderStatus | null>(null);
   const [ollamaAIStatus, setOllamaAIStatus] = useState<AIProviderStatus | null>(null);
   const [ollamaModels, setOllamaModels] = useState<string[]>([]);
+  const { settings: homeSettings, update: updateHome, reset: resetHome } = useHomeSettings();
 
   useEffect(() => {
     detectAvailableProviders().then(({ browser, ollama }) => {
@@ -92,6 +95,136 @@ export function SettingsPage() {
                   </button>
                 ))}
               </div>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2 className="text-base font-semibold text-[var(--text-primary)] mb-4">Homepage</h2>
+          <div className="rounded-xl border border-[var(--border-primary)] bg-[var(--bg-primary)] divide-y divide-[var(--border-primary)]">
+            <div className="p-4 flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-[var(--text-primary)]">Default Search Engine</p>
+                <p className="text-xs text-[var(--text-tertiary)] mt-0.5">Engine used for the secondary search bar</p>
+              </div>
+              <select
+                value={homeSettings.selectedEngine}
+                onChange={(e) => updateHome('selectedEngine', e.target.value)}
+                className="px-3 py-1.5 rounded-lg text-sm bg-[var(--bg-secondary)] border border-[var(--border-primary)] text-[var(--text-primary)] outline-none focus:border-[var(--color-blue-500)]"
+              >
+                {SEARCH_ENGINES.map(eng => (
+                  <option key={eng.id} value={eng.id}>{eng.name}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="p-4 flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-[var(--text-primary)]">Show Clock</p>
+                <p className="text-xs text-[var(--text-tertiary)] mt-0.5">Display time and greeting on homepage</p>
+              </div>
+              <button
+                onClick={() => updateHome('showClock', !homeSettings.showClock)}
+                className={`w-11 h-6 rounded-full transition-colors relative ${homeSettings.showClock ? 'bg-[var(--color-blue-600)]' : 'bg-[var(--bg-tertiary)]'}`}
+              >
+                <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${homeSettings.showClock ? 'translate-x-5' : ''}`} />
+              </button>
+            </div>
+
+            <div className="p-4 flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-[var(--text-primary)]">Clock Format</p>
+                <p className="text-xs text-[var(--text-tertiary)] mt-0.5">12-hour or 24-hour display</p>
+              </div>
+              <div className="flex gap-1 p-1 rounded-lg bg-[var(--bg-secondary)]">
+                {(['12h', '24h'] as const).map(f => (
+                  <button
+                    key={f}
+                    onClick={() => updateHome('clockFormat', f)}
+                    className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
+                      homeSettings.clockFormat === f
+                        ? 'bg-[var(--bg-primary)] text-[var(--text-primary)] shadow-sm'
+                        : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    {f}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="p-4 flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-[var(--text-primary)]">Show Greeting</p>
+                <p className="text-xs text-[var(--text-tertiary)] mt-0.5">Time-based greeting (Good morning, etc.)</p>
+              </div>
+              <button
+                onClick={() => updateHome('showGreeting', !homeSettings.showGreeting)}
+                className={`w-11 h-6 rounded-full transition-colors relative ${homeSettings.showGreeting ? 'bg-[var(--color-blue-600)]' : 'bg-[var(--bg-tertiary)]'}`}
+              >
+                <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${homeSettings.showGreeting ? 'translate-x-5' : ''}`} />
+              </button>
+            </div>
+
+            <div className="p-4 flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-[var(--text-primary)]">Show Shortcuts</p>
+                <p className="text-xs text-[var(--text-tertiary)] mt-0.5">Quick-access shortcut grid below search</p>
+              </div>
+              <button
+                onClick={() => updateHome('showShortcuts', !homeSettings.showShortcuts)}
+                className={`w-11 h-6 rounded-full transition-colors relative ${homeSettings.showShortcuts ? 'bg-[var(--color-blue-600)]' : 'bg-[var(--bg-tertiary)]'}`}
+              >
+                <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${homeSettings.showShortcuts ? 'translate-x-5' : ''}`} />
+              </button>
+            </div>
+
+            <div className="p-4 flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-[var(--text-primary)]">Shortcuts Style</p>
+                <p className="text-xs text-[var(--text-tertiary)] mt-0.5">Grid cards or compact list</p>
+              </div>
+              <div className="flex gap-1 p-1 rounded-lg bg-[var(--bg-secondary)]">
+                {(['grid', 'compact'] as const).map(s => (
+                  <button
+                    key={s}
+                    onClick={() => updateHome('shortcutsStyle', s)}
+                    className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all capitalize ${
+                      homeSettings.shortcutsStyle === s
+                        ? 'bg-[var(--bg-primary)] text-[var(--text-primary)] shadow-sm'
+                        : 'text-[var(--text-tertiary)] hover:text-[var(--text-secondary)]'
+                    }`}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="p-4 flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-[var(--text-primary)]">Show Recent Searches</p>
+                <p className="text-xs text-[var(--text-tertiary)] mt-0.5">Display search history on homepage</p>
+              </div>
+              <button
+                onClick={() => updateHome('showSearchHistory', !homeSettings.showSearchHistory)}
+                className={`w-11 h-6 rounded-full transition-colors relative ${homeSettings.showSearchHistory ? 'bg-[var(--color-blue-600)]' : 'bg-[var(--bg-tertiary)]'}`}
+              >
+                <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${homeSettings.showSearchHistory ? 'translate-x-5' : ''}`} />
+              </button>
+            </div>
+
+            <div className="p-4 flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-[var(--text-primary)]">Reset Homepage</p>
+                <p className="text-xs text-[var(--text-tertiary)] mt-0.5">Restore all homepage settings to defaults</p>
+              </div>
+              <button
+                onClick={resetHome}
+                className="px-4 py-1.5 rounded-lg text-sm font-medium border border-[var(--border-primary)] text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] transition-colors"
+              >
+                Reset
+              </button>
             </div>
           </div>
         </section>
@@ -429,6 +562,9 @@ export function SettingsPage() {
                 { name: 'DuckDuckGo', color: 'var(--color-cyan-600)' },
                 { name: 'SearXNG', color: '#22c55e' },
                 { name: 'Openverse', color: '#f59e0b' },
+                { name: 'Pixabay', color: '#00ab6c' },
+                { name: 'Pexels', color: '#05a081' },
+                { name: 'Senses', color: 'var(--color-blue-500)' },
                 { name: 'Internet Archive', color: '#ef4444' },
                 { name: 'Stack Overflow', color: '#f97316' },
                 { name: 'Hacker News', color: '#ff6600' },
@@ -450,7 +586,7 @@ export function SettingsPage() {
           <div className="rounded-xl border border-[var(--border-primary)] bg-[var(--bg-primary)] p-4 space-y-2">
             <div className="flex justify-between text-sm">
               <span className="text-[var(--text-tertiary)]">Version</span>
-              <span className="text-[var(--text-primary)] font-medium">1.9.0</span>
+              <span className="text-[var(--text-primary)] font-medium">2.0.0</span>
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-[var(--text-tertiary)]">Built by</span>

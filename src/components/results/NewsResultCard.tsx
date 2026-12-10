@@ -26,23 +26,23 @@ export function NewsResultCard({ result }: NewsResultCardProps) {
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-1.5">
           {result.sourceName && (
-            <span className="text-xs font-medium text-[var(--color-blue-600)]">{result.sourceName}</span>
+            <span className="text-[11px] font-semibold text-[var(--color-blue-600)] bg-[var(--color-blue-50)] px-2 py-0.5 rounded-md">{result.sourceName}</span>
           )}
           {result.publishedAt && (
-            <span className="text-xs text-[var(--text-tertiary)]">{timeAgo(result.publishedAt)}</span>
+            <span className="text-[11px] text-[var(--text-tertiary)]">{timeAgo(result.publishedAt)}</span>
           )}
         </div>
-        <h3 className="text-base font-medium text-[var(--text-primary)] group-hover:text-[var(--color-blue-600)] line-clamp-2 leading-snug transition-colors">
+        <h3 className="text-[15px] font-semibold text-[var(--text-primary)] group-hover:text-[var(--color-blue-600)] line-clamp-2 leading-snug transition-colors font-display">
           {result.title}
         </h3>
         {result.description && (
-          <p className="mt-1.5 text-sm text-[var(--text-secondary)] line-clamp-2">{result.description}</p>
+          <p className="mt-1.5 text-[13px] text-[var(--text-secondary)] line-clamp-2">{result.description}</p>
         )}
       </div>
 
       {result.thumbnailUrl && (
-        <div className="shrink-0 w-28 h-20 rounded-xl overflow-hidden bg-[var(--bg-tertiary)]">
-          <img src={result.thumbnailUrl} alt="" className="w-full h-full object-cover" loading="lazy" />
+        <div className="shrink-0 w-28 h-20 rounded-2xl overflow-hidden bg-[var(--bg-tertiary)]">
+          <img src={result.thumbnailUrl} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" loading="lazy" />
         </div>
       )}
     </a>

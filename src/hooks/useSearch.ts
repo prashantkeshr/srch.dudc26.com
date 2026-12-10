@@ -12,6 +12,9 @@ import { HackerNewsProvider } from '../providers/hackernews';
 import { WikidataProvider } from '../providers/wikidata';
 import { InvidiousProvider } from '../providers/invidious';
 import { YouTubeProvider } from '../providers/youtube';
+import { PixabayProvider } from '../providers/pixabay';
+import { PexelsProvider } from '../providers/pexels';
+import { SensesProvider } from '../providers/senses';
 import { addHistoryEntry } from '../cache/searchHistory';
 import { getSettings } from './useSettings';
 
@@ -27,6 +30,9 @@ function initProviders() {
   providerRegistry.register(new WikidataProvider());
   providerRegistry.register(new InvidiousProvider());
   providerRegistry.register(new YouTubeProvider());
+  providerRegistry.register(new PixabayProvider());
+  providerRegistry.register(new PexelsProvider());
+  providerRegistry.register(new SensesProvider());
 }
 
 initProviders();
