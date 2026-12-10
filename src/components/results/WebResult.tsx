@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { SearchResult } from '../../types/search';
 import { ExternalLinkIcon } from '../common/Icons';
+import { BookmarkButton } from './BookmarkButton';
 import { getSettings } from '../../hooks/useSettings';
 import { highlightTerms } from '../../utils/highlight';
 
@@ -38,7 +39,8 @@ export function WebResult({ result, query, focused }: WebResultProps) {
             onError={() => setFaviconError(true)}
           />
         ) : faviconFallback}
-        <span className="text-xs text-[var(--text-tertiary)] truncate">{domain}</span>
+        <span className="text-xs text-[var(--text-tertiary)] truncate flex-1">{domain}</span>
+        <BookmarkButton result={result} className="opacity-0 group-hover:opacity-100" />
       </div>
 
       <a

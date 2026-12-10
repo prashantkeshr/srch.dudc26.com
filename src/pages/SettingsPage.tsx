@@ -569,6 +569,7 @@ export function SettingsPage() {
                 { name: 'Stack Overflow', color: '#f97316' },
                 { name: 'Hacker News', color: '#ff6600' },
                 { name: 'Wikidata', color: '#339966' },
+                { name: 'Wikinews', color: '#339966' },
                 { name: 'Piped', color: '#a855f7' },
                 { name: 'YouTube', color: '#ff0000' },
               ].map(({ name, color }) => (

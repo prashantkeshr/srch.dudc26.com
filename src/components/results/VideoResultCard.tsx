@@ -1,4 +1,5 @@
 import type { VideoResult } from '../../types/search';
+import { BookmarkButton } from './BookmarkButton';
 
 interface VideoResultCardProps {
   result: VideoResult;
@@ -63,9 +64,12 @@ export function VideoResultCard({ result }: VideoResultCardProps) {
       </div>
 
       <div className="flex-1 min-w-0 py-0.5">
-        <h3 className="text-[15px] font-semibold text-[var(--text-primary)] group-hover:text-[var(--color-blue-600)] line-clamp-2 leading-snug transition-colors font-display">
-          {result.title}
-        </h3>
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="text-[15px] font-semibold text-[var(--text-primary)] group-hover:text-[var(--color-blue-600)] line-clamp-2 leading-snug transition-colors font-display">
+            {result.title}
+          </h3>
+          <BookmarkButton result={result} className="opacity-0 group-hover:opacity-100 shrink-0" />
+        </div>
         {channelName && (
           <p className="mt-1.5 text-xs text-[var(--text-tertiary)] flex items-center gap-1.5">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" className="shrink-0 opacity-60"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>

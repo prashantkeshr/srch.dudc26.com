@@ -281,6 +281,15 @@ body {
   animation: wiggle 0.3s ease-in-out infinite;
 }
 
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-slide-up {
+  animation: slide-up 0.3s ease-out;
+}
+
 .font-clock { font-family: var(--font-clock); }
 .font-elegant { font-family: var(--font-elegant); }
 .font-script { font-family: var(--font-script); }

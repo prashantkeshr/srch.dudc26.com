@@ -1,11 +1,11 @@
 import { Link, useLocation } from 'react-router-dom';
-import { SearchIcon, ImageIcon, VideoIcon, NewspaperIcon, SettingsIcon } from '../common/Icons';
+import { SearchIcon, ImageIcon, VideoIcon, BookmarkIcon, SettingsIcon } from '../common/Icons';
 
 const NAV_ITEMS = [
   { path: '/', label: 'Search', icon: SearchIcon },
   { path: '/search?cat=images', label: 'Images', icon: ImageIcon },
   { path: '/search?cat=videos', label: 'Videos', icon: VideoIcon },
-  { path: '/search?cat=news', label: 'News', icon: NewspaperIcon },
+  { path: '/bookmarks', label: 'Saved', icon: BookmarkIcon },
   { path: '/settings', label: 'Settings', icon: SettingsIcon },
 ];
 
@@ -17,6 +17,7 @@ export function MobileNav() {
   const isActive = (path: string) => {
     if (path === '/' && location.pathname === '/') return true;
     if (path === '/settings' && location.pathname === '/settings') return true;
+    if (path === '/bookmarks' && location.pathname === '/bookmarks') return true;
     if (path.includes('cat=')) {
       const cat = new URLSearchParams(path.split('?')[1]).get('cat');
       return location.pathname === '/search' && currentCat === cat;

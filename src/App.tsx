@@ -1,9 +1,11 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { MobileNav } from './components/navigation/MobileNav';
+import { PWAInstallPrompt } from './components/home/PWAInstallPrompt';
 import { HomePage } from './pages/HomePage';
 import { ResultsPage } from './pages/ResultsPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { BookmarksPage } from './pages/BookmarksPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 export default function App() {
@@ -15,9 +17,11 @@ export default function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/search" element={<ResultsPage />} />
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/bookmarks" element={<BookmarksPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
           <MobileNav />
+          <PWAInstallPrompt />
         </div>
       </BrowserRouter>
     </ErrorBoundary>

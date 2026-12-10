@@ -1,4 +1,5 @@
 import type { NewsResult } from '../../types/search';
+import { BookmarkButton } from './BookmarkButton';
 
 interface NewsResultCardProps {
   result: NewsResult;
@@ -31,6 +32,7 @@ export function NewsResultCard({ result }: NewsResultCardProps) {
           {result.publishedAt && (
             <span className="text-[11px] text-[var(--text-tertiary)]">{timeAgo(result.publishedAt)}</span>
           )}
+          <BookmarkButton result={result} className="opacity-0 group-hover:opacity-100 ml-auto" />
         </div>
         <h3 className="text-[15px] font-semibold text-[var(--text-primary)] group-hover:text-[var(--color-blue-600)] line-clamp-2 leading-snug transition-colors font-display">
           {result.title}

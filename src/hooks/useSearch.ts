@@ -15,6 +15,7 @@ import { YouTubeProvider } from '../providers/youtube';
 import { PixabayProvider } from '../providers/pixabay';
 import { PexelsProvider } from '../providers/pexels';
 import { SensesProvider } from '../providers/senses';
+import { WikinewsProvider } from '../providers/wikinews';
 import { addHistoryEntry } from '../cache/searchHistory';
 import { getSettings } from './useSettings';
 
@@ -33,6 +34,7 @@ function initProviders() {
   providerRegistry.register(new PixabayProvider());
   providerRegistry.register(new PexelsProvider());
   providerRegistry.register(new SensesProvider());
+  providerRegistry.register(new WikinewsProvider());
 }
 
 initProviders();
