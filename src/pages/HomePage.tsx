@@ -5,7 +5,7 @@ import { MoonIcon, SunIcon, SettingsIcon, SearchIcon, XIcon } from '../component
 import { useTheme } from '../hooks/useTheme';
 import { usePageTitle } from '../hooks/usePageTitle';
 import { getHistory, removeHistoryEntry, type HistoryEntry } from '../cache/searchHistory';
-import { useHomeSettings, getFaviconUrl } from '../hooks/useHomeSettings';
+import { useHomeSettings } from '../hooks/useHomeSettings';
 import { getEngineById, getSearchUrl } from '../data/searchEngines';
 import { SearchEngineSelector } from '../components/home/SearchEngineSelector';
 import { ShortcutsGrid } from '../components/home/ShortcutsGrid';

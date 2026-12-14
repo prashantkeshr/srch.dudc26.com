@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { getDhurtaTools, getMediaSites, getFaviconUrl, type Shortcut } from '../../hooks/useHomeSettings';
+import { getDhurtaTools, getMediaSites, getFaviconUrl } from '../../hooks/useHomeSettings';
 
 export function EcosystemGrid() {
   const [open, setOpen] = useState(false);

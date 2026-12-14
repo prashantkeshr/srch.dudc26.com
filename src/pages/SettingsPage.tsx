@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme';
 import { useSettings } from '../hooks/useSettings';
 import { useHomeSettings } from '../hooks/useHomeSettings';
-import { SEARCH_ENGINES, getEngineById } from '../data/searchEngines';
+import { SEARCH_ENGINES } from '../data/searchEngines';
 import { SunIcon, MoonIcon } from '../components/common/Icons';
 import { clearCache } from '../cache/searchCache';
 import { clearHistory } from '../cache/searchHistory';

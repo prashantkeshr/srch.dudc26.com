@@ -1,5 +1,5 @@
 import type { SearchProvider, ProviderSearchParams, ProviderSearchResponse, ProviderConfig } from '../base/types';
-import type { ImageResult, VideoResult } from '../../types/search';
+import type { ImageResult, VideoResult, SearchFilters } from '../../types/search';
 
 const PIXABAY_API_KEY = '47600107-be9d14e08b80e55f4bfe88a0b';
 
@@ -22,7 +22,7 @@ export class PixabayProvider implements SearchProvider {
     return this.searchImages(query, page, signal, filters);
   }
 
-  private async searchImages(query: string, page: number, signal?: AbortSignal, filters?: Record<string, unknown>): Promise<ProviderSearchResponse> {
+  private async searchImages(query: string, page: number, signal?: AbortSignal, filters?: SearchFilters): Promise<ProviderSearchResponse> {
     const url = new URL('https://pixabay.com/api/');
     url.searchParams.set('key', PIXABAY_API_KEY);
     url.searchParams.set('q', query);
@@ -78,7 +78,7 @@ export class PixabayProvider implements SearchProvider {
     }
   }
 
-  private async searchVideos(query: string, page: number, signal?: AbortSignal, _filters?: Record<string, unknown>): Promise<ProviderSearchResponse> {
+  private async searchVideos(query: string, page: number, signal?: AbortSignal, _filters?: SearchFilters): Promise<ProviderSearchResponse> {
     const url = new URL('https://pixabay.com/api/videos/');
     url.searchParams.set('key', PIXABAY_API_KEY);
     url.searchParams.set('q', query);
