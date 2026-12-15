@@ -1,6 +1,7 @@
 import { useEffect, useCallback } from 'react';
 import type { ImageResult } from '../../types/search';
 import { XIcon, ExternalLinkIcon } from '../common/Icons';
+import { SharePopup } from './SharePopup';
 
 interface ImageLightboxProps {
   image: ImageResult;
@@ -35,15 +36,32 @@ export function ImageLightbox({ image, onClose, onPrev, onNext }: ImageLightboxP
         onClick={(e) => e.stopPropagation()}
       >
         <div className="absolute -top-12 right-0 flex items-center gap-2">
-          {image.url && (
+          {image.imageUrl && (
+            <a
+              href={image.imageUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-white/80 hover:text-white bg-white/10 hover:bg-white/20 transition-colors"
+            >
+              Open image <ExternalLinkIcon size={10} />
+            </a>
+          )}
+          {image.url && image.url !== image.imageUrl && (
             <a
               href={image.url}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-white/80 hover:text-white bg-white/10 hover:bg-white/20 transition-colors"
             >
-              Visit source <ExternalLinkIcon size={10} />
+              Visit page <ExternalLinkIcon size={10} />
             </a>
+          )}
+          {(image.imageUrl ?? image.url) && (
+            <SharePopup
+              url={(image.url ?? image.imageUrl)!}
+              title={image.title}
+              description={image.description}
+            />
           )}
           <button
             onClick={onClose}

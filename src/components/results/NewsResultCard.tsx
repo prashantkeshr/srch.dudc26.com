@@ -1,5 +1,6 @@
 import type { NewsResult } from '../../types/search';
 import { BookmarkButton } from './BookmarkButton';
+import { SharePopup } from './SharePopup';
 
 interface NewsResultCardProps {
   result: NewsResult;
@@ -36,7 +37,10 @@ export function NewsResultCard({ result }: NewsResultCardProps) {
               <span className="text-xs text-[var(--text-tertiary)]">{timeAgo(result.publishedAt)}</span>
             </>
           )}
-          <BookmarkButton result={result} className="opacity-0 group-hover:opacity-100 ml-auto" />
+          <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 ml-auto">
+            <SharePopup url={result.url ?? ''} title={result.title} description={result.description} />
+            <BookmarkButton result={result} />
+          </div>
         </div>
         <h3 className="text-lg font-medium text-[var(--text-primary)] group-hover:text-[var(--link-color)] line-clamp-2 leading-snug transition-colors">
           {result.title}

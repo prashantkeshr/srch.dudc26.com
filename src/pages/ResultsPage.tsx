@@ -4,6 +4,7 @@ import { Header } from '../components/layout/Header';
 import { WebResult } from '../components/results/WebResult';
 import { ImageResultCard } from '../components/results/ImageResultCard';
 import { ImageLightbox } from '../components/results/ImageLightbox';
+import { ImageSidePanel } from '../components/results/ImageSidePanel';
 import { InstantAnswerCard } from '../components/results/InstantAnswer';
 import { VideoResultCard } from '../components/results/VideoResultCard';
 import { NewsResultCard } from '../components/results/NewsResultCard';
@@ -251,12 +252,29 @@ export function ResultsPage() {
       <ScrollToTop />
 
       {validCat === 'images' && lightboxIndex !== null && results[lightboxIndex] && (
-        <ImageLightbox
-          image={results[lightboxIndex] as ImageResult}
-          onClose={() => setLightboxIndex(null)}
-          onPrev={lightboxIndex > 0 ? () => setLightboxIndex(lightboxIndex - 1) : undefined}
-          onNext={lightboxIndex < results.length - 1 ? () => setLightboxIndex(lightboxIndex + 1) : undefined}
-        />
+        <>
+          {/* Side panel on desktop */}
+          <div className="hidden md:block">
+            <ImageSidePanel
+              image={results[lightboxIndex] as ImageResult}
+              allImages={results as ImageResult[]}
+              currentIndex={lightboxIndex}
+              onClose={() => setLightboxIndex(null)}
+              onSelect={(i) => setLightboxIndex(i)}
+              onPrev={lightboxIndex > 0 ? () => setLightboxIndex(lightboxIndex - 1) : undefined}
+              onNext={lightboxIndex < results.length - 1 ? () => setLightboxIndex(lightboxIndex + 1) : undefined}
+            />
+          </div>
+          {/* Lightbox on mobile */}
+          <div className="md:hidden">
+            <ImageLightbox
+              image={results[lightboxIndex] as ImageResult}
+              onClose={() => setLightboxIndex(null)}
+              onPrev={lightboxIndex > 0 ? () => setLightboxIndex(lightboxIndex - 1) : undefined}
+              onNext={lightboxIndex < results.length - 1 ? () => setLightboxIndex(lightboxIndex + 1) : undefined}
+            />
+          </div>
+        </>
       )}
     </div>
   );

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { SearchResult } from '../../types/search';
 import { BookmarkButton } from './BookmarkButton';
+import { SharePopup } from './SharePopup';
 import { getSettings } from '../../hooks/useSettings';
 import { highlightTerms } from '../../utils/highlight';
 
@@ -51,7 +52,10 @@ export function WebResult({ result, query, focused }: WebResultProps) {
             <span className="text-xs text-[var(--text-tertiary)] line-clamp-1 block">{result.displayUrl || `https://${domain}${breadcrumb}`}</span>
           </div>
         </div>
-        <BookmarkButton result={result} className="opacity-0 group-hover:opacity-100 shrink-0" />
+        <div className="flex items-center gap-0.5 opacity-0 group-hover:opacity-100 shrink-0">
+          {result.url && <SharePopup url={result.url} title={result.title} description={result.description} />}
+          <BookmarkButton result={result} />
+        </div>
       </div>
 
       {/* Title */}

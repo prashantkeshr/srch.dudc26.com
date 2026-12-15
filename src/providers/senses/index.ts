@@ -64,10 +64,14 @@ export class SensesProvider implements SearchProvider {
     return query.toLowerCase().trim().replace(/\s+/g, '-');
   }
 
-  private buildSensesUrl(item: { slug: string; tags?: string[] }, type: 'photo' | 'video'): string {
-    if (type === 'video') return `https://senses.dhurta.org/sight/video/${item.slug}/`;
-    const tag = item.tags?.[0] || 'media';
-    return `https://senses.dhurta.org/sight/photo/${tag}-${item.slug}/`;
+  private buildSensesUrl(item: { slug: string; tags?: string[]; fullUrl?: string; previewUrl?: string; streamUrl?: string }, type: 'photo' | 'video'): string {
+    if (type === 'video') {
+      if (item.streamUrl) return item.streamUrl;
+      return `https://senses.dhurta.org/sight/video/${item.slug}/`;
+    }
+    if (item.fullUrl) return item.fullUrl;
+    if (item.previewUrl) return item.previewUrl;
+    return `https://senses.dhurta.org/sight/photo/${item.slug}/`;
   }
 
   private async fetchTag<T>(path: string, signal: AbortSignal): Promise<SensesTagResponse<T> | null> {

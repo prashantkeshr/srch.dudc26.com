@@ -37,6 +37,10 @@ import { WikimediaCommonsProvider } from '../providers/mediawikicommons';
 import { LobstersProvider } from '../providers/lobsters';
 import { ArxivProvider } from '../providers/arxiv';
 import { MixernoProvider } from '../providers/mixerno';
+import { DailymotionProvider } from '../providers/dailymotion';
+import { PeerTubeProvider } from '../providers/peertube';
+import { VimeoProvider } from '../providers/vimeo';
+import { LBRYProvider } from '../providers/lbry';
 import { addHistoryEntry } from '../cache/searchHistory';
 import { getSettings } from './useSettings';
 
@@ -77,6 +81,10 @@ function initProviders() {
   providerRegistry.register(new LobstersProvider());
   providerRegistry.register(new ArxivProvider());
   providerRegistry.register(new MixernoProvider());
+  providerRegistry.register(new DailymotionProvider());
+  providerRegistry.register(new PeerTubeProvider());
+  providerRegistry.register(new VimeoProvider());
+  providerRegistry.register(new LBRYProvider());
 }
 
 initProviders();
