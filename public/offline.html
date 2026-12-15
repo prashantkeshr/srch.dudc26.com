@@ -5,15 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Offline — Dhurta Search</title>
 <link rel="icon" href="/dhurta-icon.png" />
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
   :root {
     --bg: #060c1e;
     --bg-card: #0a1628;
+    --bg-game: #0d1f3c;
     --text: #ffffff;
     --text-dim: #a3a3a3;
     --text-muted: #737373;
@@ -21,12 +19,15 @@
     --blue: #3b82f6;
     --cyan: #06b6d4;
     --blue-dark: #2563eb;
+    --game-fg: #38bdf8;
+    --game-ground: #1e3a5f;
   }
 
   @media (prefers-color-scheme: light) {
     :root {
       --bg: #f8fafc;
       --bg-card: #ffffff;
+      --bg-game: #f0f9ff;
       --text: #0f172a;
       --text-dim: #64748b;
       --text-muted: #94a3b8;
@@ -34,20 +35,28 @@
       --blue: #2563eb;
       --cyan: #0891b2;
       --blue-dark: #1d4ed8;
+      --game-fg: #2563eb;
+      --game-ground: #bfdbfe;
     }
   }
 
+  @font-face {
+    font-family: 'DhurtaFont';
+    src: local('Inter'), local('Segoe UI'), local('system-ui');
+    font-display: swap;
+  }
+
   body {
-    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    font-family: 'Inter', 'Segoe UI', ui-sans-serif, system-ui, -apple-system, sans-serif;
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 1.5rem;
+    padding: 1rem;
     -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
   }
 
   .container {
@@ -56,12 +65,37 @@
     text-align: center;
   }
 
+  /* Dhurta icon + branding */
+  .brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .brand-icon {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+  }
+
+  .brand-text {
+    font-size: 1.25rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--blue), var(--cyan));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    letter-spacing: -0.02em;
+  }
+
   /* Animated disconnected icon */
   .icon-wrap {
     position: relative;
-    width: 100px;
-    height: 100px;
-    margin: 0 auto 2rem;
+    width: 88px;
+    height: 88px;
+    margin: 0 auto 1.5rem;
   }
 
   .icon-ring {
@@ -71,18 +105,8 @@
     border: 2px solid var(--border);
     animation: ring-pulse 3s ease-in-out infinite;
   }
-
-  .icon-ring:nth-child(2) {
-    inset: -8px;
-    opacity: 0.4;
-    animation-delay: 0.5s;
-  }
-
-  .icon-ring:nth-child(3) {
-    inset: -16px;
-    opacity: 0.15;
-    animation-delay: 1s;
-  }
+  .icon-ring:nth-child(2) { inset: -7px; opacity: 0.4; animation-delay: 0.5s; }
+  .icon-ring:nth-child(3) { inset: -14px; opacity: 0.15; animation-delay: 1s; }
 
   @keyframes ring-pulse {
     0%, 100% { transform: scale(1); opacity: var(--ring-opacity, 1); }
@@ -100,8 +124,8 @@
   }
 
   .icon-circle svg {
-    width: 44px;
-    height: 44px;
+    width: 38px;
+    height: 38px;
     color: white;
     animation: icon-float 4s ease-in-out infinite;
   }
@@ -111,68 +135,89 @@
     50% { transform: translateY(-3px); }
   }
 
-  .brand {
-    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-    font-size: 1.125rem;
-    font-weight: 700;
-    background: linear-gradient(to right, var(--blue), var(--cyan));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    margin-bottom: 1.5rem;
-    letter-spacing: -0.01em;
-  }
-
   h1 {
-    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-    font-size: 1.75rem;
+    font-size: 1.5rem;
     font-weight: 700;
     line-height: 1.3;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.5rem;
   }
 
   .subtitle {
     color: var(--text-dim);
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
     line-height: 1.6;
     max-width: 22rem;
-    margin: 0 auto 2rem;
+    margin: 0 auto 1.25rem;
+  }
+
+  /* ───── Mini Game: Dhurta Runner ───── */
+  .game-wrap {
+    background: var(--bg-game);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    padding: 0.5rem;
+    margin-bottom: 1.25rem;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+    touch-action: manipulation;
+  }
+
+  .game-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 0.25rem;
+  }
+
+  canvas#game {
+    display: block;
+    width: 100%;
+    height: 120px;
+    border-radius: 0.5rem;
+  }
+
+  .game-hint {
+    font-size: 0.6875rem;
+    color: var(--text-muted);
+    margin-top: 0.25rem;
   }
 
   /* Troubleshooting card */
   .tips-card {
     background: var(--bg-card);
     border: 1px solid var(--border);
-    border-radius: 1rem;
-    padding: 1.5rem;
+    border-radius: 0.75rem;
+    padding: 1rem 1.25rem;
     text-align: left;
-    margin-bottom: 2rem;
+    margin-bottom: 1.25rem;
   }
 
   .tips-title {
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     font-weight: 600;
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    margin-bottom: 1rem;
+    margin-bottom: 0.75rem;
   }
 
   .tip {
     display: flex;
     align-items: flex-start;
-    gap: 0.75rem;
-    padding: 0.625rem 0;
+    gap: 0.625rem;
+    padding: 0.5rem 0;
   }
-
-  .tip + .tip {
-    border-top: 1px solid var(--border);
-  }
+  .tip + .tip { border-top: 1px solid var(--border); }
 
   .tip-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
     background: color-mix(in srgb, var(--blue) 12%, transparent);
     display: flex;
     align-items: center;
@@ -180,27 +225,18 @@
     flex-shrink: 0;
     margin-top: 2px;
   }
+  .tip-icon svg { width: 14px; height: 14px; color: var(--blue); }
 
-  .tip-icon svg {
-    width: 16px;
-    height: 16px;
-    color: var(--blue);
-  }
-
-  .tip-text {
-    flex: 1;
-  }
-
+  .tip-text { flex: 1; }
   .tip-text strong {
     display: block;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     font-weight: 500;
     color: var(--text);
-    margin-bottom: 2px;
+    margin-bottom: 1px;
   }
-
   .tip-text span {
-    font-size: 0.8125rem;
+    font-size: 0.75rem;
     color: var(--text-dim);
     line-height: 1.5;
   }
@@ -210,7 +246,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.75rem;
+    gap: 0.625rem;
     flex-wrap: wrap;
   }
 
@@ -218,61 +254,46 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.75rem 1.75rem;
+    padding: 0.625rem 1.5rem;
     border-radius: 9999px;
     border: none;
     background: linear-gradient(135deg, var(--blue-dark), var(--cyan));
     color: white;
     font-family: inherit;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     font-weight: 600;
     cursor: pointer;
     transition: opacity 0.2s, transform 0.15s;
   }
-
-  .btn-primary:hover {
-    opacity: 0.9;
-    transform: translateY(-1px);
-  }
-
-  .btn-primary:active {
-    transform: translateY(0);
-  }
-
-  .btn-primary svg {
-    width: 16px;
-    height: 16px;
-  }
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary svg { width: 14px; height: 14px; }
 
   .btn-secondary {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.75rem 1.75rem;
+    padding: 0.625rem 1.5rem;
     border-radius: 9999px;
     border: 1px solid var(--border);
     background: transparent;
     color: var(--text-dim);
     font-family: inherit;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     font-weight: 500;
     cursor: pointer;
     transition: background 0.2s, color 0.2s;
   }
-
-  .btn-secondary:hover {
-    background: var(--bg-card);
-    color: var(--text);
-  }
+  .btn-secondary:hover { background: var(--bg-card); color: var(--text); }
 
   /* Status indicator */
   .status {
-    margin-top: 2.5rem;
+    margin-top: 1.5rem;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    font-size: 0.75rem;
+    font-size: 0.6875rem;
     color: var(--text-muted);
   }
 
@@ -289,105 +310,103 @@
     50% { opacity: 0.3; }
   }
 
-  .status-online .status-dot {
-    background: #22c55e;
-    animation: none;
-  }
+  .status-online .status-dot { background: #22c55e; animation: none; }
 
   .footer {
-    margin-top: 2rem;
-    font-size: 0.6875rem;
+    margin-top: 1rem;
+    font-size: 0.625rem;
     color: var(--text-muted);
   }
 </style>
 </head>
 <body>
 <div class="container">
-  <!-- Animated icon with signal rings -->
+  <!-- Dhurta branding with icon -->
+  <div class="brand-row">
+    <img src="/dhurta-icon.png" alt="Dhurta" class="brand-icon" onerror="this.style.display='none'">
+    <span class="brand-text">Dhurta Search</span>
+  </div>
+
+  <!-- Animated wifi-off icon -->
   <div class="icon-wrap">
     <div class="icon-ring" style="--ring-opacity: 0.15"></div>
     <div class="icon-ring" style="--ring-opacity: 0.4"></div>
     <div class="icon-ring"></div>
     <div class="icon-circle">
-      <!-- Wi-Fi off icon -->
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M1 1l22 22" />
-        <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55" />
-        <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39" />
-        <path d="M10.71 5.05A16 16 0 0 1 22.56 9" />
-        <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88" />
-        <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
-        <circle cx="12" cy="20" r="1" fill="currentColor" />
+        <path d="M1 1l22 22"/>
+        <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/>
+        <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/>
+        <path d="M10.71 5.05A16 16 0 0 1 22.56 9"/>
+        <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/>
+        <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+        <circle cx="12" cy="20" r="1" fill="currentColor"/>
       </svg>
     </div>
   </div>
 
-  <!-- Branding -->
-  <div class="brand">Dhurta Search</div>
-
-  <!-- Main message -->
   <h1>You're Offline</h1>
   <p class="subtitle">
-    It looks like you've lost your internet connection. Dhurta Search needs a connection to fetch results from the web.
+    Dhurta Search needs an internet connection to fetch results. Play a quick game while you wait!
   </p>
 
-  <!-- Troubleshooting tips -->
+  <!-- Mini game -->
+  <div class="game-wrap" id="game-wrap">
+    <div class="game-label">Dhurta Runner</div>
+    <canvas id="game" width="460" height="120"></canvas>
+    <div class="game-hint" id="game-hint">Press Space or tap to jump</div>
+  </div>
+
+  <!-- Troubleshooting -->
   <div class="tips-card">
     <div class="tips-title">Troubleshooting</div>
-
     <div class="tip">
       <div class="tip-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
       </div>
       <div class="tip-text">
         <strong>Check your Wi-Fi</strong>
-        <span>Make sure your device is connected to a network and the signal is strong.</span>
+        <span>Make sure your device is connected to a network.</span>
       </div>
     </div>
-
     <div class="tip">
       <div class="tip-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><circle cx="6" cy="6" r="1" fill="currentColor"/><circle cx="6" cy="18" r="1" fill="currentColor"/></svg>
       </div>
       <div class="tip-text">
         <strong>Restart your router</strong>
-        <span>Unplug your modem or router, wait 30 seconds, then plug it back in.</span>
+        <span>Unplug, wait 30 seconds, then plug back in.</span>
       </div>
     </div>
-
     <div class="tip">
       <div class="tip-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
       </div>
       <div class="tip-text">
         <strong>Toggle airplane mode</strong>
-        <span>Turn airplane mode on and off to reset your device's network connection.</span>
+        <span>Turn it on and off to reset your connection.</span>
       </div>
     </div>
-
     <div class="tip">
       <div class="tip-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
       </div>
       <div class="tip-text">
         <strong>Check firewall or VPN</strong>
-        <span>A firewall, proxy, or VPN may be blocking your connection. Try disabling it temporarily.</span>
+        <span>A VPN or firewall may be blocking your connection.</span>
       </div>
     </div>
   </div>
 
-  <!-- Action buttons -->
+  <!-- Actions -->
   <div class="actions">
     <button class="btn-primary" onclick="location.reload()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
       Try Again
     </button>
-    <button class="btn-secondary" onclick="window.history.back()">
-      Go Back
-    </button>
+    <button class="btn-secondary" onclick="window.history.back()">Go Back</button>
   </div>
 
-  <!-- Connection status -->
   <div class="status" id="conn-status">
     <div class="status-dot"></div>
     <span>No connection detected</span>
@@ -397,16 +416,318 @@
 </div>
 
 <script>
-  function updateStatus() {
-    var el = document.getElementById('conn-status');
-    if (navigator.onLine) {
-      el.className = 'status status-online';
-      el.innerHTML = '<div class="status-dot"></div><span>Connection restored — reloading&hellip;</span>';
-      setTimeout(function() { location.reload(); }, 1200);
+// ─── Connection detection: redirect to cached homepage ───
+var wasOffline = !navigator.onLine;
+
+function goHome() {
+  var el = document.getElementById('conn-status');
+  el.className = 'status status-online';
+  el.innerHTML = '<div class="status-dot"></div><span>Connection restored — redirecting&hellip;</span>';
+  setTimeout(function() { window.location.href = '/'; }, 1200);
+}
+
+if (navigator.onLine && document.referrer && !document.referrer.includes('/offline.html')) {
+  // Arrived here while online (direct navigation) — stay on the page
+} else if (navigator.onLine && wasOffline) {
+  goHome();
+}
+
+window.addEventListener('online', goHome);
+
+// ─── Dhurta Runner — mini side-scroller game ───
+(function() {
+  var canvas = document.getElementById('game');
+  var ctx = canvas.getContext('2d');
+  var wrap = document.getElementById('game-wrap');
+  var hint = document.getElementById('game-hint');
+  var W, H, dpr;
+
+  function resize() {
+    var rect = canvas.getBoundingClientRect();
+    dpr = window.devicePixelRatio || 1;
+    W = rect.width;
+    H = rect.height;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  var isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+  // Colors
+  var C = {
+    ground: isDark ? '#1e3a5f' : '#bfdbfe',
+    runner: isDark ? '#38bdf8' : '#2563eb',
+    obstacle: isDark ? '#f87171' : '#dc2626',
+    star: isDark ? '#fbbf24' : '#f59e0b',
+    cloud: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)',
+    text: isDark ? '#e2e8f0' : '#1e293b',
+    textDim: isDark ? '#64748b' : '#94a3b8',
+  };
+
+  // Game state
+  var GROUND_Y, runner, obstacles, stars, clouds, score, highScore, speed;
+  var running = false, gameOver = false, started = false;
+  var frameId = null;
+
+  highScore = parseInt(localStorage.getItem('dhurta_runner_hi') || '0', 10);
+
+  function init() {
+    GROUND_Y = H - 18;
+    runner = { x: 40, y: GROUND_Y, w: 16, h: 20, vy: 0, grounded: true };
+    obstacles = [];
+    stars = [];
+    clouds = [];
+    score = 0;
+    speed = 2.5;
+    gameOver = false;
+
+    // Initial clouds
+    for (var i = 0; i < 3; i++) {
+      clouds.push({ x: Math.random() * W, y: 10 + Math.random() * 30, w: 30 + Math.random() * 40, h: 10 + Math.random() * 8 });
     }
   }
-  window.addEventListener('online', updateStatus);
-  setInterval(updateStatus, 5000);
+
+  function jump() {
+    if (runner.grounded) {
+      runner.vy = -6.5;
+      runner.grounded = false;
+    }
+  }
+
+  function spawnObstacle() {
+    var h = 12 + Math.random() * 14;
+    obstacles.push({ x: W + 10, y: GROUND_Y - h, w: 10 + Math.random() * 6, h: h });
+  }
+
+  function spawnStar() {
+    stars.push({ x: W + 10, y: 15 + Math.random() * (GROUND_Y - 50), r: 3 });
+  }
+
+  var spawnTimer = 0;
+  var starTimer = 0;
+
+  function update() {
+    // Runner physics
+    runner.vy += 0.38;
+    runner.y += runner.vy;
+    if (runner.y >= GROUND_Y) {
+      runner.y = GROUND_Y;
+      runner.vy = 0;
+      runner.grounded = true;
+    }
+
+    // Speed increases
+    speed = 2.5 + score * 0.012;
+    if (speed > 7) speed = 7;
+
+    // Obstacles
+    spawnTimer++;
+    if (spawnTimer > 70 + Math.random() * 50) {
+      spawnObstacle();
+      spawnTimer = 0;
+    }
+
+    for (var i = obstacles.length - 1; i >= 0; i--) {
+      obstacles[i].x -= speed;
+      if (obstacles[i].x + obstacles[i].w < 0) { obstacles.splice(i, 1); continue; }
+
+      // Collision
+      if (runner.x + runner.w - 4 > obstacles[i].x &&
+          runner.x + 4 < obstacles[i].x + obstacles[i].w &&
+          runner.y > obstacles[i].y &&
+          runner.y - runner.h < obstacles[i].y + obstacles[i].h) {
+        gameOver = true;
+        running = false;
+        if (Math.floor(score) > highScore) {
+          highScore = Math.floor(score);
+          try { localStorage.setItem('dhurta_runner_hi', String(highScore)); } catch(e) {}
+        }
+      }
+    }
+
+    // Stars (collectibles)
+    starTimer++;
+    if (starTimer > 100 + Math.random() * 80) {
+      spawnStar();
+      starTimer = 0;
+    }
+
+    for (var j = stars.length - 1; j >= 0; j--) {
+      stars[j].x -= speed * 0.8;
+      if (stars[j].x < -10) { stars.splice(j, 1); continue; }
+
+      var dx = (runner.x + runner.w / 2) - stars[j].x;
+      var dy = (runner.y - runner.h / 2) - stars[j].y;
+      if (Math.sqrt(dx * dx + dy * dy) < 14) {
+        score += 5;
+        stars.splice(j, 1);
+      }
+    }
+
+    // Clouds
+    for (var k = 0; k < clouds.length; k++) {
+      clouds[k].x -= speed * 0.2;
+      if (clouds[k].x + clouds[k].w < 0) {
+        clouds[k].x = W + 20;
+        clouds[k].y = 10 + Math.random() * 30;
+      }
+    }
+
+    score += 0.1;
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    // Clouds
+    ctx.fillStyle = C.cloud;
+    for (var k = 0; k < clouds.length; k++) {
+      var c = clouds[k];
+      ctx.beginPath();
+      ctx.ellipse(c.x + c.w / 2, c.y + c.h / 2, c.w / 2, c.h / 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Ground
+    ctx.fillStyle = C.ground;
+    ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+
+    // Ground dashes
+    ctx.strokeStyle = C.textDim;
+    ctx.lineWidth = 0.5;
+    ctx.setLineDash([4, 6]);
+    ctx.beginPath();
+    ctx.moveTo(0, GROUND_Y);
+    ctx.lineTo(W, GROUND_Y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Runner — Dhurta mascot (simple character)
+    ctx.fillStyle = C.runner;
+    var rx = runner.x, ry = runner.y;
+    // Body
+    ctx.beginPath();
+    ctx.roundRect(rx, ry - runner.h, runner.w, runner.h, 3);
+    ctx.fill();
+    // Eye
+    ctx.fillStyle = isDark ? '#0f172a' : '#ffffff';
+    ctx.beginPath();
+    ctx.arc(rx + runner.w - 4, ry - runner.h + 6, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = C.runner;
+    // Legs (animated)
+    var legPhase = Date.now() % 300 < 150;
+    ctx.fillRect(rx + 2, ry, 3, legPhase ? 4 : 2);
+    ctx.fillRect(rx + runner.w - 5, ry, 3, legPhase ? 2 : 4);
+
+    // Obstacles
+    ctx.fillStyle = C.obstacle;
+    for (var i = 0; i < obstacles.length; i++) {
+      var o = obstacles[i];
+      ctx.beginPath();
+      ctx.roundRect(o.x, o.y, o.w, o.h, 2);
+      ctx.fill();
+      // Spike top
+      ctx.beginPath();
+      ctx.moveTo(o.x, o.y);
+      ctx.lineTo(o.x + o.w / 2, o.y - 4);
+      ctx.lineTo(o.x + o.w, o.y);
+      ctx.fill();
+    }
+
+    // Stars
+    ctx.fillStyle = C.star;
+    for (var j = 0; j < stars.length; j++) {
+      drawStar(stars[j].x, stars[j].y, stars[j].r);
+    }
+
+    // Score
+    ctx.fillStyle = C.text;
+    ctx.font = '600 11px Inter, system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText(Math.floor(score), W - 8, 14);
+
+    // High score
+    if (highScore > 0) {
+      ctx.fillStyle = C.textDim;
+      ctx.font = '500 9px Inter, system-ui, sans-serif';
+      ctx.fillText('HI ' + Math.floor(highScore), W - 8, 26);
+    }
+
+    // Game over overlay
+    if (gameOver) {
+      ctx.fillStyle = isDark ? 'rgba(6,12,30,0.65)' : 'rgba(248,250,252,0.65)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = C.text;
+      ctx.font = '700 14px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Game Over', W / 2, H / 2 - 6);
+      ctx.fillStyle = C.textDim;
+      ctx.font = '500 10px Inter, system-ui, sans-serif';
+      ctx.fillText('Score: ' + Math.floor(score) + '    Tap to retry', W / 2, H / 2 + 12);
+    }
+
+    // Start screen
+    if (!started && !gameOver) {
+      ctx.fillStyle = C.text;
+      ctx.font = '600 12px Inter, system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Press Space or Tap to Start', W / 2, H / 2);
+    }
+  }
+
+  function drawStar(x, y, r) {
+    ctx.beginPath();
+    for (var i = 0; i < 5; i++) {
+      var a = (i * 4 * Math.PI) / 5 - Math.PI / 2;
+      var method = i === 0 ? 'moveTo' : 'lineTo';
+      ctx[method](x + r * Math.cos(a), y + r * Math.sin(a));
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function loop() {
+    if (running) {
+      update();
+    }
+    draw();
+    frameId = requestAnimationFrame(loop);
+  }
+
+  function handleInput(e) {
+    if (e.type === 'keydown' && e.code !== 'Space') return;
+    e.preventDefault();
+
+    if (!started) {
+      started = true;
+      running = true;
+      init();
+      hint.textContent = 'Space / Tap = Jump  |  Collect stars for bonus points';
+      return;
+    }
+
+    if (gameOver) {
+      init();
+      running = true;
+      return;
+    }
+
+    if (running) {
+      jump();
+    }
+  }
+
+  document.addEventListener('keydown', handleInput);
+  wrap.addEventListener('click', handleInput);
+  wrap.addEventListener('touchstart', function(e) { e.preventDefault(); handleInput(e); }, { passive: false });
+
+  init();
+  loop();
+})();
 </script>
 </body>
 </html>

@@ -168,7 +168,7 @@ export function ResultsPage() {
     }
   };
 
-  const contentOffset = 'pl-0 sm:pl-[calc(1.75rem+2rem+1.5rem)]';
+  const contentOffset = 'pl-0 sm:pl-[calc(2rem+1.5rem+1rem)]';
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)]">

@@ -1,5 +1,12 @@
-const CACHE_NAME = 'dhurta-search-v2';
-const STATIC_ASSETS = ['/', '/index.html', '/manifest.json', '/favicon.svg', '/offline.html'];
+const CACHE_NAME = 'dhurta-search-v3';
+const STATIC_ASSETS = [
+  '/',
+  '/index.html',
+  '/manifest.json',
+  '/favicon.svg',
+  '/dhurta-icon.png',
+  '/offline.html',
+];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -30,7 +37,14 @@ self.addEventListener('fetch', (e) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone));
           return response;
         })
-        .catch(() => caches.match('/offline.html').then((r) => r || caches.match('/index.html')))
+        .catch(() =>
+          caches.match(e.request)
+            .then((cached) => {
+              if (cached) return cached;
+              return caches.match('/index.html')
+                .then((index) => index || caches.match('/offline.html'));
+            })
+        )
     );
     return;
   }
