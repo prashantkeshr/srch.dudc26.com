@@ -64,14 +64,8 @@ export class SensesProvider implements SearchProvider {
     return query.toLowerCase().trim().replace(/\s+/g, '-');
   }
 
-  private buildSensesUrl(item: { slug: string; tags?: string[]; fullUrl?: string; previewUrl?: string; streamUrl?: string }, type: 'photo' | 'video'): string {
-    if (type === 'video') {
-      if (item.streamUrl) return item.streamUrl;
-      return `https://senses.dhurta.org/sight/video/${item.slug}/`;
-    }
-    if (item.fullUrl) return item.fullUrl;
-    if (item.previewUrl) return item.previewUrl;
-    return `https://senses.dhurta.org/sight/photo/${item.slug}/`;
+  private buildSensesPageUrl(slug: string, type: 'photo' | 'video'): string {
+    return `https://senses.dhurta.org/sight/${type}/${slug}/`;
   }
 
   private async fetchTag<T>(path: string, signal: AbortSignal): Promise<SensesTagResponse<T> | null> {
@@ -117,7 +111,7 @@ export class SensesProvider implements SearchProvider {
       const results: ImageResult[] = items.map((item, i): ImageResult => ({
         id: `senses-img-${page}-${i}`,
         title: item.title || item.tags?.slice(0, 3).join(', ') || 'Senses Media',
-        url: this.buildSensesUrl(item, 'photo'),
+        url: this.buildSensesPageUrl(item.slug, 'photo'),
         displayUrl: 'senses.dhurta.org',
         description: `${item.tags?.join(', ') || ''} — Curated on Dhurta Senses`,
         category: 'images',
@@ -179,7 +173,7 @@ export class SensesProvider implements SearchProvider {
       const results: VideoResult[] = items.map((item, i): VideoResult => ({
         id: `senses-vid-${page}-${i}`,
         title: item.title || item.tags?.slice(0, 3).join(', ') || 'Senses Video',
-        url: this.buildSensesUrl(item, 'video'),
+        url: this.buildSensesPageUrl(item.slug, 'video'),
         displayUrl: 'senses.dhurta.org',
         description: `${item.tags?.join(', ') || ''} — Curated on Dhurta Senses`,
         category: 'videos',

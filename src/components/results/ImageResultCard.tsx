@@ -3,13 +3,14 @@ import type { ImageResult } from '../../types/search';
 interface ImageResultCardProps {
   result: ImageResult;
   onClick: () => void;
+  selected?: boolean;
 }
 
-export function ImageResultCard({ result, onClick }: ImageResultCardProps) {
+export function ImageResultCard({ result, onClick, selected }: ImageResultCardProps) {
   return (
     <button
       onClick={onClick}
-      className="group block w-full text-left rounded-xl overflow-hidden bg-[var(--bg-secondary)] hover:shadow-lg transition-all duration-200 cursor-pointer"
+      className={`group block w-full text-left rounded-xl overflow-hidden bg-[var(--bg-secondary)] hover:shadow-lg transition-all duration-200 cursor-pointer ${selected ? 'ring-2 ring-[var(--color-blue-500)] shadow-lg shadow-blue-500/20' : ''}`}
     >
       <div className="relative aspect-[4/3] bg-[var(--bg-tertiary)] overflow-hidden">
         <img
@@ -30,6 +31,14 @@ export function ImageResultCard({ result, onClick }: ImageResultCardProps) {
           <span className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded text-[10px] font-medium bg-black/60 text-white/90 capitalize">
             {result.source}
           </span>
+        )}
+        {selected && (
+          <div className="absolute bottom-1.5 left-1.5">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="var(--color-blue-500)" className="drop-shadow-md">
+              <circle cx="12" cy="12" r="10" />
+              <path d="m9 12 2 2 4-4" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
         )}
       </div>
       <div className="px-2.5 py-2">

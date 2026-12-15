@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Header } from '../components/layout/Header';
 import { WebResult } from '../components/results/WebResult';
@@ -45,6 +45,22 @@ export function ResultsPage() {
   const [focusedResult, setFocusedResult] = useState(-1);
 
   usePageTitle(q, validCat);
+
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [gridCols, setGridCols] = useState(6);
+  useEffect(() => {
+    const el = gridRef.current;
+    if (!el) return;
+    const measure = () => {
+      const style = getComputedStyle(el);
+      const cols = style.getPropertyValue('grid-template-columns').split(' ').length;
+      setGridCols(cols || 2);
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [validCat, results.length]);
 
   useKeyboardShortcuts({
     onFocusSearch: () => document.querySelector<HTMLInputElement>('input[role="searchbox"]')?.focus(),
@@ -122,14 +138,43 @@ export function ResultsPage() {
     }
 
     switch (validCat) {
-      case 'images':
+      case 'images': {
+        const panelAfterRow = lightboxIndex !== null ? Math.floor(lightboxIndex / gridCols) : -1;
+        const panelInsertAfterIndex = panelAfterRow >= 0 ? Math.min((panelAfterRow + 1) * gridCols - 1, results.length - 1) : -1;
+
+        const items: React.ReactNode[] = [];
+        results.forEach((r, i) => {
+          const isSelected = i === lightboxIndex;
+          items.push(
+            <ImageResultCard
+              key={r.id}
+              result={r as ImageResult}
+              onClick={() => setLightboxIndex(lightboxIndex === i ? null : i)}
+              selected={isSelected}
+            />
+          );
+          if (i === panelInsertAfterIndex && lightboxIndex !== null && results[lightboxIndex]) {
+            items.push(
+              <ImageSidePanel
+                key="image-panel"
+                image={results[lightboxIndex] as ImageResult}
+                allImages={results as ImageResult[]}
+                currentIndex={lightboxIndex}
+                onClose={() => setLightboxIndex(null)}
+                onSelect={(idx) => setLightboxIndex(idx)}
+                onPrev={lightboxIndex > 0 ? () => setLightboxIndex(lightboxIndex - 1) : undefined}
+                onNext={lightboxIndex < results.length - 1 ? () => setLightboxIndex(lightboxIndex + 1) : undefined}
+              />
+            );
+          }
+        });
+
         return (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2">
-            {results.map((r, i) => (
-              <ImageResultCard key={r.id} result={r as ImageResult} onClick={() => setLightboxIndex(i)} />
-            ))}
+          <div ref={gridRef} className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2">
+            {items}
           </div>
         );
+      }
 
       case 'videos':
       case 'short_videos':
@@ -251,30 +296,16 @@ export function ResultsPage() {
 
       <ScrollToTop />
 
+      {/* Mobile lightbox fallback for images */}
       {validCat === 'images' && lightboxIndex !== null && results[lightboxIndex] && (
-        <>
-          {/* Side panel on desktop */}
-          <div className="hidden md:block">
-            <ImageSidePanel
-              image={results[lightboxIndex] as ImageResult}
-              allImages={results as ImageResult[]}
-              currentIndex={lightboxIndex}
-              onClose={() => setLightboxIndex(null)}
-              onSelect={(i) => setLightboxIndex(i)}
-              onPrev={lightboxIndex > 0 ? () => setLightboxIndex(lightboxIndex - 1) : undefined}
-              onNext={lightboxIndex < results.length - 1 ? () => setLightboxIndex(lightboxIndex + 1) : undefined}
-            />
-          </div>
-          {/* Lightbox on mobile */}
-          <div className="md:hidden">
-            <ImageLightbox
-              image={results[lightboxIndex] as ImageResult}
-              onClose={() => setLightboxIndex(null)}
-              onPrev={lightboxIndex > 0 ? () => setLightboxIndex(lightboxIndex - 1) : undefined}
-              onNext={lightboxIndex < results.length - 1 ? () => setLightboxIndex(lightboxIndex + 1) : undefined}
-            />
-          </div>
-        </>
+        <div className="md:hidden">
+          <ImageLightbox
+            image={results[lightboxIndex] as ImageResult}
+            onClose={() => setLightboxIndex(null)}
+            onPrev={lightboxIndex > 0 ? () => setLightboxIndex(lightboxIndex - 1) : undefined}
+            onNext={lightboxIndex < results.length - 1 ? () => setLightboxIndex(lightboxIndex + 1) : undefined}
+          />
+        </div>
       )}
     </div>
   );
