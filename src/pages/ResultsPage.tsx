@@ -39,7 +39,7 @@ export function ResultsPage() {
   const instantAnswer = useMemo(() => (q && validCat === 'all') ? getInstantAnswer(q) : null, [q, validCat]);
 
   const { results, isLoading, error, knowledgePanel, totalResults, searchTime, fromCache, suggestions, hasMore, search, loadMore } = useSearch();
-  const scrollSentinelRef = useInfiniteScroll(loadMore, hasMore && !isLoading && results.length > 0);
+  useInfiniteScroll(() => {}, false);
   const { toggleTheme } = useTheme();
   const [focusedResult, setFocusedResult] = useState(-1);
 
@@ -200,11 +200,27 @@ export function ResultsPage() {
               {instantAnswer && <InstantAnswerCard answer={instantAnswer} />}
               {renderResults()}
 
-              <div ref={scrollSentinelRef} className="h-1" aria-hidden="true" />
-
               {isLoading && results.length > 0 && (
                 <div className="mt-8 flex justify-center" role="status" aria-label="Loading more results">
                   <div className="w-7 h-7 border-2 border-[var(--color-blue-600)] border-t-transparent rounded-full animate-spin" />
+                </div>
+              )}
+
+              {!isLoading && hasMore && results.length > 0 && (
+                <div className="mt-8 flex justify-center">
+                  <button
+                    onClick={loadMore}
+                    className="group flex items-center gap-2.5 px-8 py-3 rounded-full border border-[var(--border-primary)] bg-[var(--bg-secondary)] hover:bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-all duration-200 text-sm font-medium"
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-[var(--color-blue-500)]">
+                      <circle cx="11" cy="11" r="8" />
+                      <path d="m21 21-4.35-4.35" />
+                    </svg>
+                    Show more results
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="transition-transform group-hover:translate-y-0.5">
+                      <path d="m6 9 6 6 6-6" />
+                    </svg>
+                  </button>
                 </div>
               )}
 

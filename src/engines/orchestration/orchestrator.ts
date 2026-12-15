@@ -14,6 +14,15 @@ interface OrchestratorResult {
   fromCache?: boolean;
 }
 
+const RESULTS_PER_PAGE: Record<string, number> = {
+  all: 28,
+  images: 24,
+  videos: 12,
+  news: 20,
+};
+
+const MAX_WAIT = 5000;
+
 export async function orchestrateSearch(
   query: string,
   category: SearchCategory,
@@ -33,8 +42,11 @@ export async function orchestrateSearch(
     return { results: [], totalResults: 0, searchTime: 0, suggestions: [], hasMore: false };
   }
 
+  const pageLimit = RESULTS_PER_PAGE[category] ?? 28;
+  const perProvider = Math.max(3, Math.ceil(pageLimit / Math.max(providers.length, 1)));
+
   const searchPromises = providers.map((p) =>
-    p.search({ query, category, filters, page, pageSize: 20, signal }).catch((): ProviderSearchResponse => ({
+    p.search({ query, category, filters, page, pageSize: perProvider, signal }).catch((): ProviderSearchResponse => ({
       results: [],
       hasMore: false,
     }))
@@ -48,7 +60,6 @@ export async function orchestrateSearch(
     }
   }
 
-  const MAX_WAIT = 5000;
   const settled = await Promise.all([
     Promise.all(searchPromises.map((p) =>
       Promise.race([p, new Promise<ProviderSearchResponse>((resolve) => setTimeout(() => resolve({ results: [], hasMore: false }), MAX_WAIT))])
@@ -60,34 +71,38 @@ export async function orchestrateSearch(
   const allResults: SearchResult[] = [];
   const allSuggestions: string[] = [];
   let totalResults = 0;
-  let hasMore = false;
+  let anyHasMore = false;
 
   for (const res of responses) {
     allResults.push(...res.results);
     totalResults += res.totalResults ?? res.results.length;
-    if (res.hasMore) hasMore = true;
+    if (res.hasMore) anyHasMore = true;
     if (res.suggestions) allSuggestions.push(...res.suggestions);
   }
 
   const deduplicated = deduplicateResults(allResults);
   const ranked = rankResults(deduplicated, query);
+
+  const displayed = ranked.slice(0, pageLimit);
+  const hasMore = ranked.length > pageLimit || anyHasMore;
+
   const searchTime = Math.round(performance.now() - start);
   const uniqueSuggestions = [...new Set(allSuggestions)].slice(0, 8);
 
   const result: OrchestratorResult = {
-    results: ranked,
+    results: displayed,
     knowledgePanel: knowledgePanel ?? undefined,
-    totalResults,
+    totalResults: Math.max(totalResults, ranked.length),
     searchTime,
     suggestions: uniqueSuggestions,
     hasMore,
   };
 
-  if (ranked.length > 0) {
+  if (displayed.length > 0) {
     setCache(query, category, page, {
-      results: ranked,
+      results: displayed,
       knowledgePanel: knowledgePanel ?? undefined,
-      totalResults,
+      totalResults: Math.max(totalResults, ranked.length),
       searchTime,
       suggestions: uniqueSuggestions,
       hasMore,
@@ -120,7 +135,7 @@ function normalizeUrl(url: string): string {
 
 function rankResults(results: SearchResult[], query: string): SearchResult[] {
   const queryLower = query.toLowerCase();
-  const queryTerms = queryLower.split(/\s+/);
+  const queryTerms = queryLower.split(/\s+/).filter(Boolean);
 
   return results
     .map((r) => {
@@ -128,22 +143,66 @@ function rankResults(results: SearchResult[], query: string): SearchResult[] {
       const title = r.title.toLowerCase();
       const desc = (r.description ?? '').toLowerCase();
 
-      if (title.includes(queryLower)) score += 0.3;
+      // Exact title match = strongest signal
+      if (title === queryLower) score += 0.4;
+      else if (title.includes(queryLower)) score += 0.3;
       else {
         const matchedTerms = queryTerms.filter((t) => title.includes(t));
         score += (matchedTerms.length / queryTerms.length) * 0.2;
       }
 
+      // Description match
       if (desc.includes(queryLower)) score += 0.1;
-      if (r.qualityScore) score += r.qualityScore * 0.1;
+      else {
+        const descMatches = queryTerms.filter((t) => desc.includes(t));
+        score += (descMatches.length / queryTerms.length) * 0.05;
+      }
+
+      // Quality/popularity signals from providers (stars, upvotes, etc.)
+      if (r.qualityScore) score += r.qualityScore * 0.15;
+
+      // Freshness boost
       if (r.publishedAt) {
         const age = Date.now() - new Date(r.publishedAt).getTime();
         const daysSince = age / (1000 * 60 * 60 * 24);
-        if (daysSince < 7) score += 0.05;
+        if (daysSince < 3) score += 0.08;
+        else if (daysSince < 7) score += 0.05;
         else if (daysSince < 30) score += 0.02;
+      }
+
+      // Authoritative domain boost
+      if (r.url) {
+        try {
+          const host = new URL(r.url).hostname.replace(/^www\./, '');
+          if (AUTHORITY_DOMAINS.has(host)) score += 0.1;
+        } catch { /* ignore */ }
       }
 
       return { ...r, relevanceScore: Math.min(score, 1) };
     })
     .sort((a, b) => (b.relevanceScore ?? 0) - (a.relevanceScore ?? 0));
 }
+
+const AUTHORITY_DOMAINS = new Set([
+  'en.wikipedia.org',
+  'stackoverflow.com',
+  'github.com',
+  'developer.mozilla.org',
+  'learn.microsoft.com',
+  'reactjs.org',
+  'react.dev',
+  'nodejs.org',
+  'python.org',
+  'docs.python.org',
+  'medium.com',
+  'dev.to',
+  'freecodecamp.org',
+  'geeksforgeeks.org',
+  'w3schools.com',
+  'bbc.com',
+  'reuters.com',
+  'theguardian.com',
+  'nature.com',
+  'arxiv.org',
+  'reddit.com',
+]);

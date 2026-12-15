@@ -20,6 +20,12 @@ import { GitHubProvider } from '../providers/github';
 import { RedditProvider } from '../providers/reddit';
 import { WikiSearchProvider } from '../providers/wikisearch';
 import { DevDocsProvider } from '../providers/devdocs';
+import { BraveSearchProvider } from '../providers/brave';
+import { WiktionaryProvider } from '../providers/wiktionary';
+import { AskUbuntuProvider } from '../providers/askubuntu';
+import { WikiquoteProvider } from '../providers/wikiquote';
+import { WikibooksProvider } from '../providers/wikibooks';
+import { CurrentsProvider } from '../providers/currents';
 import { addHistoryEntry } from '../cache/searchHistory';
 import { getSettings } from './useSettings';
 
@@ -43,6 +49,12 @@ function initProviders() {
   providerRegistry.register(new RedditProvider());
   providerRegistry.register(new WikiSearchProvider());
   providerRegistry.register(new DevDocsProvider());
+  providerRegistry.register(new BraveSearchProvider());
+  providerRegistry.register(new WiktionaryProvider());
+  providerRegistry.register(new AskUbuntuProvider());
+  providerRegistry.register(new WikiquoteProvider());
+  providerRegistry.register(new WikibooksProvider());
+  providerRegistry.register(new CurrentsProvider());
 }
 
 initProviders();
