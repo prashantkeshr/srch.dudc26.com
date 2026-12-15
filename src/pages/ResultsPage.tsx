@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Header } from '../components/layout/Header';
 import { WebResult } from '../components/results/WebResult';
@@ -46,21 +46,6 @@ export function ResultsPage() {
 
   usePageTitle(q, validCat);
 
-  const gridRef = useRef<HTMLDivElement>(null);
-  const [gridCols, setGridCols] = useState(6);
-  useEffect(() => {
-    const el = gridRef.current;
-    if (!el) return;
-    const measure = () => {
-      const style = getComputedStyle(el);
-      const cols = style.getPropertyValue('grid-template-columns').split(' ').length;
-      setGridCols(cols || 2);
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [validCat, results.length]);
 
   useKeyboardShortcuts({
     onFocusSearch: () => document.querySelector<HTMLInputElement>('input[role="searchbox"]')?.focus(),
@@ -138,43 +123,19 @@ export function ResultsPage() {
     }
 
     switch (validCat) {
-      case 'images': {
-        const panelAfterRow = lightboxIndex !== null ? Math.floor(lightboxIndex / gridCols) : -1;
-        const panelInsertAfterIndex = panelAfterRow >= 0 ? Math.min((panelAfterRow + 1) * gridCols - 1, results.length - 1) : -1;
-
-        const items: React.ReactNode[] = [];
-        results.forEach((r, i) => {
-          const isSelected = i === lightboxIndex;
-          items.push(
-            <ImageResultCard
-              key={r.id}
-              result={r as ImageResult}
-              onClick={() => setLightboxIndex(lightboxIndex === i ? null : i)}
-              selected={isSelected}
-            />
-          );
-          if (i === panelInsertAfterIndex && lightboxIndex !== null && results[lightboxIndex]) {
-            items.push(
-              <ImageSidePanel
-                key="image-panel"
-                image={results[lightboxIndex] as ImageResult}
-                allImages={results as ImageResult[]}
-                currentIndex={lightboxIndex}
-                onClose={() => setLightboxIndex(null)}
-                onSelect={(idx) => setLightboxIndex(idx)}
-                onPrev={lightboxIndex > 0 ? () => setLightboxIndex(lightboxIndex - 1) : undefined}
-                onNext={lightboxIndex < results.length - 1 ? () => setLightboxIndex(lightboxIndex + 1) : undefined}
-              />
-            );
-          }
-        });
-
+      case 'images':
         return (
-          <div ref={gridRef} className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2">
-            {items}
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2">
+            {results.map((r, i) => (
+              <ImageResultCard
+                key={r.id}
+                result={r as ImageResult}
+                onClick={() => setLightboxIndex(lightboxIndex === i ? null : i)}
+                selected={i === lightboxIndex}
+              />
+            ))}
           </div>
         );
-      }
 
       case 'videos':
       case 'short_videos':
@@ -232,8 +193,8 @@ export function ResultsPage() {
 
       <main id="search-results" className="max-w-[1400px] mx-auto px-4 sm:px-6 pt-5 pb-10" aria-label={`Search results for "${q}"`}>
         <div className={contentOffset}>
-          <div className={`flex gap-12 ${validCat === 'images' ? '' : ''}`}>
-            <div className="flex-1 min-w-0">
+          <div className="flex gap-6">
+            <div className={`flex-1 min-w-0 transition-all duration-300 ${validCat === 'images' && lightboxIndex !== null ? 'md:mr-0' : ''}`}>
               <div className="flex items-center justify-between gap-3 mb-1">
                 <SearchMeta totalResults={totalResults} searchTime={searchTime} fromCache={fromCache} />
                 <div className="flex items-center gap-2">
@@ -288,6 +249,21 @@ export function ResultsPage() {
             {validCat === 'all' && knowledgePanel && (
               <aside className="hidden lg:block w-[370px] shrink-0" aria-label="Knowledge panel">
                 <KnowledgePanel data={knowledgePanel} />
+              </aside>
+            )}
+
+            {/* Image side panel — sticky on right, within main content */}
+            {validCat === 'images' && lightboxIndex !== null && results[lightboxIndex] && (
+              <aside className="hidden md:block w-[380px] lg:w-[420px] shrink-0" aria-label="Image preview">
+                <ImageSidePanel
+                  image={results[lightboxIndex] as ImageResult}
+                  allImages={results as ImageResult[]}
+                  currentIndex={lightboxIndex}
+                  onClose={() => setLightboxIndex(null)}
+                  onSelect={(idx) => setLightboxIndex(idx)}
+                  onPrev={lightboxIndex > 0 ? () => setLightboxIndex(lightboxIndex - 1) : undefined}
+                  onNext={lightboxIndex < results.length - 1 ? () => setLightboxIndex(lightboxIndex + 1) : undefined}
+                />
               </aside>
             )}
           </div>
