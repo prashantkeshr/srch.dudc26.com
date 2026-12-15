@@ -100,10 +100,10 @@ export function SearchBar({ initialQuery = '', onSearch, suggestions: externalSu
       <form onSubmit={handleSubmit} role="search" aria-label="Search the web">
         <div className={`search-aura-wrap ${auraState}`}>
           <div className={`
-            relative z-[1] flex items-center gap-2 sm:gap-3 rounded-full border border-transparent transition-all duration-200
+            relative z-[1] flex items-center gap-2 sm:gap-3 rounded-full transition-all duration-200
             ${isHero
-              ? 'px-4 sm:px-5 py-2.5 sm:py-3 bg-[var(--surface-search)]'
-              : 'px-4 py-2.5 bg-[var(--surface-search)]'
+              ? 'px-4 sm:px-5 py-2.5 sm:py-3 bg-[var(--surface-search)] border border-transparent'
+              : `px-4 py-2.5 bg-[var(--surface-search)] search-compact-border ${isFocused ? 'search-compact-border-focus' : ''}`
             }
           `}>
             <SearchIcon size={isHero ? 20 : 18} className="text-[var(--text-tertiary)] shrink-0" aria-hidden="true" />

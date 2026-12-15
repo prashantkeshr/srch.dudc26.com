@@ -12,6 +12,10 @@ const DIRECT_INSTANCES = [
   'https://searx.be',
   'https://search.mdosch.de',
   'https://searx.work',
+  'https://search.hbubli.cc',
+  'https://searx.tiekoetter.com',
+  'https://search.rhscz.eu',
+  'https://searx.ox2.fr',
 ];
 
 let proxyAvailable: boolean | null = null;

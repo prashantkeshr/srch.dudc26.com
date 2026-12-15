@@ -18,22 +18,22 @@ export function Header({ query, category, suggestions = [], onSearch, onCategory
   const { isDark, toggleTheme } = useTheme();
 
   return (
-    <header className="sticky top-0 z-40 bg-[var(--bg-primary)]/95 backdrop-blur-md border-b border-[var(--border-primary)]">
+    <header className="sticky top-0 z-40 bg-[var(--bg-primary)] border-b border-[var(--border-primary)]">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
-        <div className="flex items-center gap-4 py-2.5">
-          <Link to="/" className="shrink-0 flex items-center gap-2.5 group" aria-label="Dhurta Search home">
+        <div className="flex items-center gap-4 sm:gap-6 py-2.5">
+          <Link to="/" className="shrink-0 flex items-center gap-2 group" aria-label="Dhurta Search home">
             <img
               src="/dhurta-icon.png"
               alt="Dhurta"
-              className="w-8 h-8 object-contain group-hover:scale-110 transition-transform"
+              className="w-7 h-7 object-contain group-hover:scale-105 transition-transform"
               draggable={false}
             />
-            <span className="hidden sm:inline text-lg font-bold font-display bg-gradient-to-r from-[var(--color-blue-500)] to-[var(--color-cyan-500)] bg-clip-text text-transparent">
+            <span className="hidden sm:inline text-lg font-semibold font-display bg-gradient-to-r from-[var(--color-blue-500)] to-[var(--color-cyan-500)] bg-clip-text text-transparent leading-none">
               Dhurta
             </span>
           </Link>
 
-          <div className="flex-1 max-w-2xl">
+          <div className="flex-1 max-w-[692px]">
             <SearchBar
               initialQuery={query}
               onSearch={onSearch}
@@ -46,7 +46,7 @@ export function Header({ query, category, suggestions = [], onSearch, onCategory
             <EcosystemGrid />
             <button
               onClick={toggleTheme}
-              className="p-2 rounded-xl text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-all"
+              className="p-2 rounded-full text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-all"
               aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
               title={isDark ? 'Light mode' : 'Dark mode'}
             >
@@ -54,7 +54,7 @@ export function Header({ query, category, suggestions = [], onSearch, onCategory
             </button>
             <Link
               to="/settings"
-              className="p-2 rounded-xl text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-all"
+              className="p-2 rounded-full text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-all"
               aria-label="Settings"
             >
               <SettingsIcon size={18} />
@@ -62,7 +62,9 @@ export function Header({ query, category, suggestions = [], onSearch, onCategory
           </div>
         </div>
 
-        <CategoryTabs active={category} onChange={onCategoryChange} />
+        <div className="pl-0 sm:pl-[calc(1.75rem+2rem+1.5rem)]">
+          <CategoryTabs active={category} onChange={onCategoryChange} />
+        </div>
       </div>
     </header>
   );

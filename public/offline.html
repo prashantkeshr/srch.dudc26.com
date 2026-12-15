@@ -4,23 +4,409 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Offline — Dhurta Search</title>
+<link rel="icon" href="/dhurta-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
 <style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  body{font-family:Inter,system-ui,sans-serif;background:#060c1e;color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:2rem}
-  .icon{width:80px;height:80px;margin:0 auto 1.5rem;border-radius:1.25rem;background:linear-gradient(135deg,#2563eb,#06b6d4);display:flex;align-items:center;justify-content:center}
-  .icon span{color:#fff;font-weight:700;font-size:2rem}
-  h1{font-size:1.75rem;font-weight:700;margin-bottom:.5rem;background:linear-gradient(to right,#2563eb,#06b6d4);-webkit-background-clip:text;background-clip:text;color:transparent}
-  p{color:#a3a3a3;font-size:.875rem;max-width:24rem;margin:0 auto;line-height:1.6}
-  button{margin-top:1.5rem;padding:.75rem 2rem;border-radius:9999px;border:1px solid #193255;background:transparent;color:#3b82f6;font-size:.875rem;font-weight:500;cursor:pointer;transition:background .2s}
-  button:hover{background:#0a1628}
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #060c1e;
+    --bg-card: #0a1628;
+    --text: #ffffff;
+    --text-dim: #a3a3a3;
+    --text-muted: #737373;
+    --border: #193255;
+    --blue: #3b82f6;
+    --cyan: #06b6d4;
+    --blue-dark: #2563eb;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #f8fafc;
+      --bg-card: #ffffff;
+      --text: #0f172a;
+      --text-dim: #64748b;
+      --text-muted: #94a3b8;
+      --border: #e2e8f0;
+      --blue: #2563eb;
+      --cyan: #0891b2;
+      --blue-dark: #1d4ed8;
+    }
+  }
+
+  body {
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .container {
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+  }
+
+  /* Animated disconnected icon */
+  .icon-wrap {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    margin: 0 auto 2rem;
+  }
+
+  .icon-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    animation: ring-pulse 3s ease-in-out infinite;
+  }
+
+  .icon-ring:nth-child(2) {
+    inset: -8px;
+    opacity: 0.4;
+    animation-delay: 0.5s;
+  }
+
+  .icon-ring:nth-child(3) {
+    inset: -16px;
+    opacity: 0.15;
+    animation-delay: 1s;
+  }
+
+  @keyframes ring-pulse {
+    0%, 100% { transform: scale(1); opacity: var(--ring-opacity, 1); }
+    50% { transform: scale(1.04); opacity: calc(var(--ring-opacity, 1) * 0.6); }
+  }
+
+  .icon-circle {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--blue), var(--cyan));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .icon-circle svg {
+    width: 44px;
+    height: 44px;
+    color: white;
+    animation: icon-float 4s ease-in-out infinite;
+  }
+
+  @keyframes icon-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+
+  .brand {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: 1.125rem;
+    font-weight: 700;
+    background: linear-gradient(to right, var(--blue), var(--cyan));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.01em;
+  }
+
+  h1 {
+    font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 0.75rem;
+  }
+
+  .subtitle {
+    color: var(--text-dim);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    max-width: 22rem;
+    margin: 0 auto 2rem;
+  }
+
+  /* Troubleshooting card */
+  .tips-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    padding: 1.5rem;
+    text-align: left;
+    margin-bottom: 2rem;
+  }
+
+  .tips-title {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 1rem;
+  }
+
+  .tip {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.625rem 0;
+  }
+
+  .tip + .tip {
+    border-top: 1px solid var(--border);
+  }
+
+  .tip-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--blue) 12%, transparent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .tip-icon svg {
+    width: 16px;
+    height: 16px;
+    color: var(--blue);
+  }
+
+  .tip-text {
+    flex: 1;
+  }
+
+  .tip-text strong {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .tip-text span {
+    font-size: 0.8125rem;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  /* Action buttons */
+  .actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.75rem;
+    border-radius: 9999px;
+    border: none;
+    background: linear-gradient(135deg, var(--blue-dark), var(--cyan));
+    color: white;
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+
+  .btn-primary:hover {
+    opacity: 0.9;
+    transform: translateY(-1px);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+
+  .btn-primary svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.75rem;
+    border-radius: 9999px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-dim);
+    font-family: inherit;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .btn-secondary:hover {
+    background: var(--bg-card);
+    color: var(--text);
+  }
+
+  /* Status indicator */
+  .status {
+    margin-top: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #ef4444;
+    animation: dot-blink 2s ease-in-out infinite;
+  }
+
+  @keyframes dot-blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .status-online .status-dot {
+    background: #22c55e;
+    animation: none;
+  }
+
+  .footer {
+    margin-top: 2rem;
+    font-size: 0.6875rem;
+    color: var(--text-muted);
+  }
 </style>
 </head>
 <body>
-<div>
-  <div class="icon"><span>D</span></div>
+<div class="container">
+  <!-- Animated icon with signal rings -->
+  <div class="icon-wrap">
+    <div class="icon-ring" style="--ring-opacity: 0.15"></div>
+    <div class="icon-ring" style="--ring-opacity: 0.4"></div>
+    <div class="icon-ring"></div>
+    <div class="icon-circle">
+      <!-- Wi-Fi off icon -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M1 1l22 22" />
+        <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55" />
+        <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39" />
+        <path d="M10.71 5.05A16 16 0 0 1 22.56 9" />
+        <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88" />
+        <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+        <circle cx="12" cy="20" r="1" fill="currentColor" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- Branding -->
+  <div class="brand">Dhurta Search</div>
+
+  <!-- Main message -->
   <h1>You're Offline</h1>
-  <p>Dhurta Search needs an internet connection to fetch results. Check your connection and try again.</p>
-  <button onclick="location.reload()">Retry</button>
+  <p class="subtitle">
+    It looks like you've lost your internet connection. Dhurta Search needs a connection to fetch results from the web.
+  </p>
+
+  <!-- Troubleshooting tips -->
+  <div class="tips-card">
+    <div class="tips-title">Troubleshooting</div>
+
+    <div class="tip">
+      <div class="tip-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/></svg>
+      </div>
+      <div class="tip-text">
+        <strong>Check your Wi-Fi</strong>
+        <span>Make sure your device is connected to a network and the signal is strong.</span>
+      </div>
+    </div>
+
+    <div class="tip">
+      <div class="tip-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><circle cx="6" cy="6" r="1" fill="currentColor"/><circle cx="6" cy="18" r="1" fill="currentColor"/></svg>
+      </div>
+      <div class="tip-text">
+        <strong>Restart your router</strong>
+        <span>Unplug your modem or router, wait 30 seconds, then plug it back in.</span>
+      </div>
+    </div>
+
+    <div class="tip">
+      <div class="tip-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg>
+      </div>
+      <div class="tip-text">
+        <strong>Toggle airplane mode</strong>
+        <span>Turn airplane mode on and off to reset your device's network connection.</span>
+      </div>
+    </div>
+
+    <div class="tip">
+      <div class="tip-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div class="tip-text">
+        <strong>Check firewall or VPN</strong>
+        <span>A firewall, proxy, or VPN may be blocking your connection. Try disabling it temporarily.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action buttons -->
+  <div class="actions">
+    <button class="btn-primary" onclick="location.reload()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+      Try Again
+    </button>
+    <button class="btn-secondary" onclick="window.history.back()">
+      Go Back
+    </button>
+  </div>
+
+  <!-- Connection status -->
+  <div class="status" id="conn-status">
+    <div class="status-dot"></div>
+    <span>No connection detected</span>
+  </div>
+
+  <div class="footer">Dhurta Search &middot; Privacy-first universal search</div>
 </div>
+
+<script>
+  function updateStatus() {
+    var el = document.getElementById('conn-status');
+    if (navigator.onLine) {
+      el.className = 'status status-online';
+      el.innerHTML = '<div class="status-dot"></div><span>Connection restored — reloading&hellip;</span>';
+      setTimeout(function() { location.reload(); }, 1200);
+    }
+  }
+  window.addEventListener('online', updateStatus);
+  setInterval(updateStatus, 5000);
+</script>
 </body>
 </html>

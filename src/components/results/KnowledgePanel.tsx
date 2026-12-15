@@ -7,42 +7,44 @@ interface KnowledgePanelProps {
 
 export function KnowledgePanel({ data }: KnowledgePanelProps) {
   return (
-    <aside className="rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-primary)] shadow-[var(--shadow-sm)] overflow-hidden">
+    <aside className="rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-primary)] overflow-hidden">
       {data.imageUrl && (
-        <div className="w-full aspect-[16/9] bg-[var(--bg-tertiary)] overflow-hidden">
+        <div className="w-full aspect-[16/10] bg-[var(--bg-secondary)] overflow-hidden">
           <img src={data.imageUrl} alt={data.title} className="w-full h-full object-cover" loading="lazy" />
         </div>
       )}
 
-      <div className="p-5">
-        <h2 className="text-xl font-semibold text-[var(--text-primary)]">{data.title}</h2>
+      <div className="p-6">
+        <h2 className="text-2xl font-normal text-[var(--text-primary)]">{data.title}</h2>
         {data.subtitle && (
-          <p className="mt-0.5 text-sm text-[var(--text-tertiary)]">{data.subtitle}</p>
+          <p className="mt-1 text-sm text-[var(--text-tertiary)]">{data.subtitle}</p>
         )}
         {data.description && (
-          <p className="mt-3 text-sm text-[var(--text-secondary)] leading-relaxed">{data.description}</p>
+          <p className="mt-4 text-sm text-[var(--text-secondary)] leading-[1.6]">{data.description}</p>
         )}
 
         {data.facts && data.facts.length > 0 && (
-          <dl className="mt-4 space-y-2">
+          <dl className="mt-5 pt-5 border-t border-[var(--border-primary)] space-y-3">
             {data.facts.map((fact) => (
-              <div key={fact.label} className="flex gap-2 text-sm">
-                <dt className="font-medium text-[var(--text-tertiary)] shrink-0 w-24">{fact.label}</dt>
-                <dd className="text-[var(--text-secondary)]">{fact.value}</dd>
+              <div key={fact.label} className="flex gap-3 text-sm">
+                <dt className="font-medium text-[var(--text-tertiary)] shrink-0 w-28">{fact.label}</dt>
+                <dd className="text-[var(--link-color)]">{fact.value}</dd>
               </div>
             ))}
           </dl>
         )}
 
         {data.source && (
-          <a
-            href={data.source.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-4 inline-flex items-center gap-1 text-xs text-[var(--color-blue-600)] hover:underline"
-          >
-            {data.source.name} <ExternalLinkIcon size={10} />
-          </a>
+          <div className="mt-5 pt-4 border-t border-[var(--border-primary)]">
+            <a
+              href={data.source.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-sm text-[var(--link-color)] hover:underline"
+            >
+              {data.source.name} <ExternalLinkIcon size={12} />
+            </a>
+          </div>
         )}
       </div>
     </aside>

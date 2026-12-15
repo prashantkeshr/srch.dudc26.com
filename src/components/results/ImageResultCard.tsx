@@ -9,7 +9,7 @@ export function ImageResultCard({ result, onClick }: ImageResultCardProps) {
   return (
     <button
       onClick={onClick}
-      className="group block w-full text-left rounded-2xl overflow-hidden bg-[var(--bg-secondary)] border border-[var(--border-primary)] hover:border-[var(--color-blue-500)] hover:shadow-[var(--shadow-md)] transition-all duration-200 cursor-pointer"
+      className="group block w-full text-left rounded-xl overflow-hidden bg-[var(--bg-secondary)] hover:shadow-lg transition-all duration-200 cursor-pointer"
     >
       <div className="relative aspect-[4/3] bg-[var(--bg-tertiary)] overflow-hidden">
         <img
@@ -22,25 +22,20 @@ export function ImageResultCard({ result, onClick }: ImageResultCardProps) {
           }}
         />
         {result.dimensions && (
-          <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-black/60 text-white backdrop-blur-sm">
+          <span className="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded text-[10px] font-medium bg-black/70 text-white tabular-nums">
             {result.dimensions.width}&times;{result.dimensions.height}
           </span>
         )}
         {result.source && (
-          <span className="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-md text-[10px] font-medium bg-black/50 text-white/90 backdrop-blur-sm capitalize">
+          <span className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded text-[10px] font-medium bg-black/60 text-white/90 capitalize">
             {result.source}
           </span>
         )}
       </div>
-      <div className="px-3 py-2">
-        <p className="text-[11px] font-semibold text-[var(--text-primary)] line-clamp-2 leading-snug">{result.title}</p>
+      <div className="px-2.5 py-2">
+        <p className="text-xs font-medium text-[var(--text-primary)] line-clamp-1 leading-snug">{result.title}</p>
         {result.creator && (
-          <p className="mt-0.5 text-[10px] text-[var(--text-tertiary)]">by {result.creator}</p>
-        )}
-        {result.license && (
-          <span className="mt-1 inline-block px-1.5 py-0.5 rounded-md text-[9px] font-medium bg-[var(--bg-tertiary)] text-[var(--text-tertiary)]">
-            {result.license}
-          </span>
+          <p className="mt-0.5 text-[11px] text-[var(--text-tertiary)] truncate">{result.creator}</p>
         )}
       </div>
     </button>

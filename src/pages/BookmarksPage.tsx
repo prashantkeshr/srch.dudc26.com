@@ -30,6 +30,10 @@ export function BookmarksPage() {
     return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
   };
 
+  const getDomain = (url?: string) => {
+    try { return new URL(url ?? '').hostname.replace(/^www\./, ''); } catch { return ''; }
+  };
+
   return (
     <div className="min-h-screen bg-[var(--bg-primary)]">
       <header className="sticky top-0 z-40 bg-[var(--bg-primary)] border-b border-[var(--border-primary)]">
@@ -42,16 +46,15 @@ export function BookmarksPage() {
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                 <path d="M19 12H5m7-7-7 7 7 7" />
               </svg>
-              <span className="text-sm font-medium">Back</span>
             </Link>
-            <h1 className="text-lg font-semibold text-[var(--text-primary)]">Bookmarks</h1>
+            <h1 className="text-xl font-normal text-[var(--text-primary)]">Bookmarks</h1>
           </div>
           {bookmarks.length > 0 && (
             <button
               onClick={handleClearAll}
-              className="px-3 py-1.5 rounded-lg text-xs font-medium border border-red-200 dark:border-red-800 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+              className="px-4 py-2 rounded-full text-sm font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
             >
-              Clear All
+              Clear all
             </button>
           )}
         </div>
@@ -60,69 +63,78 @@ export function BookmarksPage() {
       <main className="max-w-3xl mx-auto px-4 sm:px-6 py-8">
         {loading ? (
           <div className="flex justify-center py-20">
-            <div className="w-6 h-6 border-2 border-[var(--color-blue-600)] border-t-transparent rounded-full animate-spin" />
+            <div className="w-7 h-7 border-2 border-[var(--color-blue-600)] border-t-transparent rounded-full animate-spin" />
           </div>
         ) : bookmarks.length === 0 ? (
-          <div className="py-20 text-center">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-[var(--bg-secondary)] flex items-center justify-center">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-[var(--text-tertiary)]">
+          <div className="py-24 text-center">
+            <div className="w-20 h-20 mx-auto mb-5 rounded-full bg-[var(--bg-secondary)] flex items-center justify-center">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-[var(--text-tertiary)]">
                 <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
               </svg>
             </div>
-            <p className="text-lg text-[var(--text-secondary)]">No bookmarks yet</p>
-            <p className="mt-2 text-sm text-[var(--text-tertiary)] max-w-sm mx-auto">
+            <p className="text-xl font-medium text-[var(--text-primary)]">No bookmarks yet</p>
+            <p className="mt-3 text-sm text-[var(--text-tertiary)] max-w-sm mx-auto leading-relaxed">
               Click the bookmark icon on any search result to save it here for later.
             </p>
             <Link
               to="/"
-              className="mt-4 inline-flex px-4 py-2 text-sm font-medium text-[var(--color-blue-600)] border border-[var(--border-primary)] rounded-lg hover:bg-[var(--bg-secondary)] transition-colors"
+              className="mt-5 inline-flex px-5 py-2.5 text-sm font-medium text-white bg-[var(--color-blue-600)] rounded-full hover:bg-[var(--color-blue-700)] transition-colors"
             >
               Start searching
             </Link>
           </div>
         ) : (
-          <div className="divide-y divide-[var(--border-primary)]">
-            {bookmarks.map((bm) => (
-              <div key={bm.id} className="py-4 group">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex-1 min-w-0">
-                    <a
-                      href={bm.result.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[var(--color-blue-600)] hover:underline font-medium text-sm line-clamp-1"
-                    >
-                      {bm.result.title}
-                    </a>
-                    <p className="text-xs text-[var(--text-tertiary)] mt-0.5 truncate">
-                      {bm.result.displayUrl || bm.result.url}
-                    </p>
-                    {bm.result.description && (
-                      <p className="text-sm text-[var(--text-secondary)] mt-1 line-clamp-2">
-                        {bm.result.description}
-                      </p>
-                    )}
-                    <div className="flex items-center gap-3 mt-1.5">
-                      <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-[var(--bg-secondary)] text-[var(--text-tertiary)] font-medium">
-                        {bm.result.sourceName}
-                      </span>
-                      <span className="text-[10px] text-[var(--text-tertiary)]">
-                        Saved {formatDate(bm.savedAt)}
-                      </span>
+          <div>
+            {bookmarks.map((bm) => {
+              const domain = getDomain(bm.result.url);
+              return (
+                <div key={bm.id} className="group pb-7">
+                  <div className="flex items-center gap-3 mb-2">
+                    <div className="w-7 h-7 rounded-full bg-[var(--bg-secondary)] flex items-center justify-center shrink-0 overflow-hidden">
+                      <img
+                        src={`https://www.google.com/s2/favicons?domain=${domain}&sz=32`}
+                        alt=""
+                        width={18}
+                        height={18}
+                        className="rounded-sm"
+                        onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                      />
                     </div>
+                    <div className="min-w-0 flex-1">
+                      <span className="text-sm text-[var(--text-primary)] font-medium line-clamp-1">{domain}</span>
+                      <span className="text-xs text-[var(--text-tertiary)] line-clamp-1 block">{bm.result.url}</span>
+                    </div>
+                    <span className="text-[11px] text-[var(--text-tertiary)] shrink-0">
+                      Saved {formatDate(bm.savedAt)}
+                    </span>
+                    <button
+                      onClick={() => handleRemove(bm.id)}
+                      className="p-1.5 rounded-full text-[var(--text-tertiary)] hover:text-red-500 hover:bg-[var(--bg-secondary)] transition-colors opacity-0 group-hover:opacity-100 shrink-0"
+                      title="Remove bookmark"
+                    >
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                        <path d="M18 6 6 18M6 6l12 12" />
+                      </svg>
+                    </button>
                   </div>
-                  <button
-                    onClick={() => handleRemove(bm.id)}
-                    className="p-1.5 rounded-md text-[var(--text-tertiary)] hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors opacity-0 group-hover:opacity-100"
-                    title="Remove bookmark"
+                  <a
+                    href={bm.result.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block"
                   >
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-                      <path d="M18 6 6 18M6 6l12 12" />
-                    </svg>
-                  </button>
+                    <h3 className="text-xl font-normal text-[var(--link-color)] hover:underline decoration-1 underline-offset-2 line-clamp-1">
+                      {bm.result.title}
+                    </h3>
+                  </a>
+                  {bm.result.description && (
+                    <p className="mt-1.5 text-sm text-[var(--text-secondary)] line-clamp-2 leading-relaxed">
+                      {bm.result.description}
+                    </p>
+                  )}
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </main>

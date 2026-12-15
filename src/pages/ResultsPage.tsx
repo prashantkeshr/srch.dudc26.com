@@ -100,21 +100,21 @@ export function ResultsPage() {
     if (results.length === 0 && !isLoading) {
       return (
         <div className="py-20 text-center">
-          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-[var(--bg-secondary)] flex items-center justify-center">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-[var(--text-tertiary)]">
+          <div className="w-20 h-20 mx-auto mb-5 rounded-full bg-[var(--bg-secondary)] flex items-center justify-center">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-[var(--text-tertiary)]">
               <circle cx="11" cy="11" r="8" />
               <path d="m21 21-4.35-4.35" />
             </svg>
           </div>
-          <p className="text-lg text-[var(--text-secondary)]">No results found for &ldquo;{q}&rdquo;</p>
-          <p className="mt-2 text-sm text-[var(--text-tertiary)] max-w-sm mx-auto">
-            Results come from Wikipedia and open-source providers. Try different keywords, check your spelling, or switch categories.
+          <p className="text-xl font-medium text-[var(--text-primary)]">No results found for &ldquo;{q}&rdquo;</p>
+          <p className="mt-3 text-sm text-[var(--text-tertiary)] max-w-md mx-auto leading-relaxed">
+            Try different keywords, check your spelling, or use fewer search terms.
           </p>
           <button
             onClick={() => search(q, searchCat)}
-            className="mt-4 px-4 py-2 text-sm font-medium text-[var(--color-blue-600)] border border-[var(--border-primary)] rounded-lg hover:bg-[var(--bg-secondary)] transition-colors"
+            className="mt-5 px-5 py-2.5 text-sm font-medium text-white bg-[var(--color-blue-600)] rounded-full hover:bg-[var(--color-blue-700)] transition-colors"
           >
-            Search again
+            Try again
           </button>
         </div>
       );
@@ -123,7 +123,7 @@ export function ResultsPage() {
     switch (validCat) {
       case 'images':
         return (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2">
             {results.map((r, i) => (
               <ImageResultCard key={r.id} result={r as ImageResult} onClick={() => setLightboxIndex(i)} />
             ))}
@@ -133,7 +133,7 @@ export function ResultsPage() {
       case 'videos':
       case 'short_videos':
         return (
-          <div className="divide-y divide-[var(--border-primary)]">
+          <div className="space-y-5">
             {results.map((r) => (
               <VideoResultCard key={r.id} result={r as VideoResult} />
             ))}
@@ -142,7 +142,7 @@ export function ResultsPage() {
 
       case 'news':
         return (
-          <div className="divide-y divide-[var(--border-primary)]">
+          <div className="space-y-1">
             {results.map((r) => (
               <NewsResultCard key={r.id} result={r as NewsResult} />
             ))}
@@ -153,7 +153,7 @@ export function ResultsPage() {
         return (
           <div>
             <AIMode query={q} results={results} isLoading={isLoading} />
-            <div className="max-w-2xl divide-y divide-[var(--border-primary)]">
+            <div className="max-w-[652px] mt-6">
               {results.map((r, i) => <WebResult key={r.id} result={r} query={q} focused={i === focusedResult} />)}
             </div>
           </div>
@@ -161,12 +161,14 @@ export function ResultsPage() {
 
       default:
         return (
-          <div className="divide-y divide-[var(--border-primary)]">
+          <div className="max-w-[652px]">
             {results.map((r, i) => <WebResult key={r.id} result={r} query={q} focused={i === focusedResult} />)}
           </div>
         );
     }
   };
+
+  const contentOffset = 'pl-0 sm:pl-[calc(1.75rem+2rem+1.5rem)]';
 
   return (
     <div className="min-h-screen bg-[var(--bg-primary)]">
@@ -182,49 +184,51 @@ export function ResultsPage() {
         onCategoryChange={handleCategoryChange}
       />
 
-      <main id="search-results" className="max-w-[1400px] mx-auto px-4 sm:px-6 py-6" aria-label={`Search results for "${q}"`}>
-        <div className={`flex gap-8 ${validCat === 'images' ? '' : 'max-w-4xl'}`}>
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between gap-2 mb-1">
-              <SearchMeta totalResults={totalResults} searchTime={searchTime} fromCache={fromCache} />
-              <div className="flex items-center gap-2">
-                {!isLoading && results.length > 0 && <ExportResults results={results} query={q} />}
-                <SearchTips onSearch={handleSearch} />
+      <main id="search-results" className="max-w-[1400px] mx-auto px-4 sm:px-6 pt-5 pb-10" aria-label={`Search results for "${q}"`}>
+        <div className={contentOffset}>
+          <div className={`flex gap-12 ${validCat === 'images' ? '' : ''}`}>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center justify-between gap-3 mb-1">
+                <SearchMeta totalResults={totalResults} searchTime={searchTime} fromCache={fromCache} />
+                <div className="flex items-center gap-2">
+                  {!isLoading && results.length > 0 && <ExportResults results={results} query={q} />}
+                  <SearchTips onSearch={handleSearch} />
+                </div>
               </div>
+              <ActiveOperators query={q} onSearch={handleSearch} />
+              <SearchFiltersBar filters={filters} onChange={handleFilterChange} />
+              {instantAnswer && <InstantAnswerCard answer={instantAnswer} />}
+              {renderResults()}
+
+              <div ref={scrollSentinelRef} className="h-1" aria-hidden="true" />
+
+              {isLoading && results.length > 0 && (
+                <div className="mt-8 flex justify-center" role="status" aria-label="Loading more results">
+                  <div className="w-7 h-7 border-2 border-[var(--color-blue-600)] border-t-transparent rounded-full animate-spin" />
+                </div>
+              )}
+
+              {!isLoading && results.length > 0 && (validCat === 'all' || validCat === 'news') && (
+                <RelatedSearches query={q} suggestions={suggestions} onSearch={handleSearch} />
+              )}
+
+              {!isLoading && results.length > 0 && (
+                <SearchStats
+                  totalResults={totalResults ?? 0}
+                  searchTime={searchTime ?? 0}
+                  resultCount={results.length}
+                  fromCache={fromCache ?? false}
+                  query={q}
+                />
+              )}
             </div>
-            <ActiveOperators query={q} onSearch={handleSearch} />
-            <SearchFiltersBar filters={filters} onChange={handleFilterChange} />
-            {instantAnswer && <InstantAnswerCard answer={instantAnswer} />}
-            {renderResults()}
 
-            <div ref={scrollSentinelRef} className="h-1" aria-hidden="true" />
-
-            {isLoading && results.length > 0 && (
-              <div className="mt-6 flex justify-center" role="status" aria-label="Loading more results">
-                <div className="w-6 h-6 border-2 border-[var(--color-blue-600)] border-t-transparent rounded-full animate-spin" />
-              </div>
-            )}
-
-            {!isLoading && results.length > 0 && (validCat === 'all' || validCat === 'news') && (
-              <RelatedSearches query={q} suggestions={suggestions} onSearch={handleSearch} />
-            )}
-
-            {!isLoading && results.length > 0 && (
-              <SearchStats
-                totalResults={totalResults ?? 0}
-                searchTime={searchTime ?? 0}
-                resultCount={results.length}
-                fromCache={fromCache ?? false}
-                query={q}
-              />
+            {validCat === 'all' && knowledgePanel && (
+              <aside className="hidden lg:block w-[370px] shrink-0" aria-label="Knowledge panel">
+                <KnowledgePanel data={knowledgePanel} />
+              </aside>
             )}
           </div>
-
-          {validCat === 'all' && knowledgePanel && (
-            <aside className="hidden lg:block w-80 shrink-0" aria-label="Knowledge panel">
-              <KnowledgePanel data={knowledgePanel} />
-            </aside>
-          )}
         </div>
       </main>
 

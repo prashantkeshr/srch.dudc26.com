@@ -40,16 +40,16 @@ export function RelatedSearches({ query, suggestions, onSearch }: RelatedSearche
   if (related.length === 0) return null;
 
   return (
-    <section aria-label="Related searches" className="mt-10 pt-8 border-t border-[var(--border-primary)]">
-      <h2 className="text-sm font-semibold text-[var(--text-primary)] mb-4">Related searches</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+    <section aria-label="Related searches" className="mt-10 pt-8 border-t border-[var(--border-primary)] max-w-[652px]">
+      <h2 className="text-lg font-medium text-[var(--text-primary)] mb-5">Related searches</h2>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {related.map((term) => (
           <button
             key={term}
             onClick={() => onSearch(term)}
-            className="flex items-center gap-3 px-4 py-3 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-primary)] text-sm text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] hover:border-[var(--border-secondary)] transition-all text-left group"
+            className="flex items-center gap-3 px-5 py-3.5 rounded-full border border-[var(--border-primary)] bg-[var(--bg-primary)] text-sm text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-all text-left group"
           >
-            <SearchIcon size={14} className="text-[var(--text-tertiary)] shrink-0 group-hover:text-[var(--color-blue-600)]" />
+            <SearchIcon size={16} className="text-[var(--color-blue-600)] shrink-0" />
             <span className="truncate">{term}</span>
           </button>
         ))}

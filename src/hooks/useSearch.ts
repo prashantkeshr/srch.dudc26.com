@@ -16,6 +16,10 @@ import { PixabayProvider } from '../providers/pixabay';
 import { PexelsProvider } from '../providers/pexels';
 import { SensesProvider } from '../providers/senses';
 import { WikinewsProvider } from '../providers/wikinews';
+import { GitHubProvider } from '../providers/github';
+import { RedditProvider } from '../providers/reddit';
+import { WikiSearchProvider } from '../providers/wikisearch';
+import { DevDocsProvider } from '../providers/devdocs';
 import { addHistoryEntry } from '../cache/searchHistory';
 import { getSettings } from './useSettings';
 
@@ -35,6 +39,10 @@ function initProviders() {
   providerRegistry.register(new PexelsProvider());
   providerRegistry.register(new SensesProvider());
   providerRegistry.register(new WikinewsProvider());
+  providerRegistry.register(new GitHubProvider());
+  providerRegistry.register(new RedditProvider());
+  providerRegistry.register(new WikiSearchProvider());
+  providerRegistry.register(new DevDocsProvider());
 }
 
 initProviders();

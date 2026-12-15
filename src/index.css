@@ -51,6 +51,8 @@
   --text-tertiary: #737373;
   --text-on-brand: #ffffff;
   --text-link: #2563eb;
+  --link-color: #1a0dab;
+  --link-visited: #681da8;
   --border-primary: #e5e5e5;
   --border-secondary: #f5f5f5;
   --border-focus: #3b82f6;
@@ -81,6 +83,8 @@
   --text-tertiary: #737373;
   --text-on-brand: #ffffff;
   --text-link: #22d3ee;
+  --link-color: #8ab4f8;
+  --link-visited: #c58af9;
   --border-primary: #193255;
   --border-secondary: #0f213c;
   --border-focus: #22d3ee;
@@ -112,6 +116,8 @@
     --text-tertiary: #737373;
     --text-on-brand: #ffffff;
     --text-link: #22d3ee;
+    --link-color: #8ab4f8;
+    --link-visited: #c58af9;
     --border-primary: #193255;
     --border-secondary: #0f213c;
     --border-focus: #22d3ee;
@@ -309,6 +315,19 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .senses-ken-burns { animation: none; transform: scale(1.02); }
+}
+
+/* Compact search bar — soft gradient border */
+.search-compact-border {
+  border: 1px solid color-mix(in srgb, var(--border-primary) 40%, transparent);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+.search-compact-border:hover {
+  border-color: color-mix(in srgb, var(--border-primary) 70%, transparent);
+}
+.search-compact-border-focus {
+  border-color: var(--color-blue-500);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-blue-500) 30%, transparent);
 }
 
 /* Ambient AI Aura — animated gradient glow border */
