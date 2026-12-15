@@ -20,14 +20,14 @@ export function AppShortcutGrid({ shortcuts, align, perPage, onAdd, onRemove }: 
   const containerRef = useRef<HTMLDivElement>(null);
   const dragStartRef = useRef({ x: 0, startOffset: 0 });
 
-  const totalPages = Math.max(1, Math.ceil((shortcuts.length + 1) / perPage));
+  const slotsForApps = perPage - 2;
+  const totalPages = Math.max(1, Math.ceil(shortcuts.length / slotsForApps));
 
   useEffect(() => {
     if (currentPage >= totalPages) setCurrentPage(Math.max(0, totalPages - 1));
   }, [totalPages, currentPage]);
 
-  const pageShortcuts = shortcuts.slice(currentPage * perPage, (currentPage + 1) * perPage);
-  const showAddButton = pageShortcuts.length < perPage || currentPage === totalPages - 1;
+  const pageShortcuts = shortcuts.slice(currentPage * slotsForApps, (currentPage + 1) * slotsForApps);
 
   const goTo = useCallback((page: number) => {
     setCurrentPage(Math.max(0, Math.min(page, totalPages - 1)));
@@ -89,48 +89,60 @@ export function AppShortcutGrid({ shortcuts, align, perPage, onAdd, onRemove }: 
                 onRemove={() => onRemove(sc.id)}
               />
             ))}
-            {showAddButton && (
-              <button
-                onClick={() => setShowAddModal(true)}
-                className="flex flex-col items-center gap-1.5 p-2 rounded-2xl transition-all group"
-              >
-                <div className="w-11 h-11 rounded-2xl border-2 border-dashed border-[var(--border-primary)] flex items-center justify-center group-hover:border-[var(--color-blue-500)] transition-colors">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-[var(--text-tertiary)] group-hover:text-[var(--color-blue-500)]">
-                    <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
-                  </svg>
-                </div>
-                <span className="text-[9px] font-medium text-[var(--text-tertiary)]">Add</span>
-              </button>
-            )}
+            {/* Add button */}
+            <button
+              onClick={() => setShowAddModal(true)}
+              className="flex flex-col items-center gap-1.5 p-2 rounded-2xl transition-all group"
+            >
+              <div className="w-14 h-14 rounded-2xl bg-[var(--bg-tertiary)]/40 backdrop-blur-sm flex items-center justify-center shadow-sm group-hover:shadow-md transition-all group-hover:bg-[var(--bg-secondary)]/50">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-[var(--text-secondary)] group-hover:text-[var(--color-blue-500)] transition-colors">
+                  <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+              </div>
+              <span className="text-[10px] font-medium text-[var(--text-secondary)]">Add</span>
+            </button>
+            {/* Edit button */}
+            <button
+              onClick={() => setEditMode(!editMode)}
+              className="flex flex-col items-center gap-1.5 p-2 rounded-2xl transition-all group"
+            >
+              <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shadow-sm transition-all backdrop-blur-sm ${
+                editMode
+                  ? 'bg-[var(--color-blue-500)]/20 shadow-md'
+                  : 'bg-[var(--bg-tertiary)]/40 group-hover:shadow-md group-hover:bg-[var(--bg-secondary)]/50'
+              }`}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`transition-colors ${
+                  editMode
+                    ? 'text-[var(--color-blue-500)]'
+                    : 'text-[var(--text-secondary)] group-hover:text-[var(--color-blue-500)]'
+                }`}>
+                  <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z" />
+                  <path d="m15 5 4 4" />
+                </svg>
+              </div>
+              <span className={`text-[10px] font-medium ${
+                editMode ? 'text-[var(--color-blue-500)]' : 'text-[var(--text-secondary)]'
+              }`}>{editMode ? 'Done' : 'Edit'}</span>
+            </button>
           </div>
         </div>
 
-        {/* Page dots + edit toggle */}
-        <div className="flex items-center justify-center gap-3 mt-2.5 pt-1">
-          {totalPages > 1 && (
-            <div className="flex items-center gap-1.5">
-              {Array.from({ length: totalPages }).map((_, i) => (
-                <button
-                  key={i}
-                  onClick={() => goTo(i)}
-                  className={`rounded-full transition-all duration-300 ${
-                    i === currentPage
-                      ? 'w-5 h-1.5 bg-[var(--color-blue-500)]'
-                      : 'w-1.5 h-1.5 bg-[var(--text-tertiary)] opacity-40 hover:opacity-70'
-                  }`}
-                />
-              ))}
-            </div>
-          )}
-          {shortcuts.length > 0 && (
-            <button
-              onClick={() => setEditMode(!editMode)}
-              className="text-[9px] text-[var(--text-tertiary)] hover:text-[var(--text-secondary)] transition-colors"
-            >
-              {editMode ? 'Done' : 'Edit'}
-            </button>
-          )}
-        </div>
+        {/* Page dots */}
+        {totalPages > 1 && (
+          <div className="flex items-center justify-center gap-1.5 mt-2.5 pt-1">
+            {Array.from({ length: totalPages }).map((_, i) => (
+              <button
+                key={i}
+                onClick={() => goTo(i)}
+                className={`rounded-full transition-all duration-300 ${
+                  i === currentPage
+                    ? 'w-5 h-1.5 bg-[var(--color-blue-500)]'
+                    : 'w-1.5 h-1.5 bg-[var(--text-tertiary)] opacity-40 hover:opacity-70'
+                }`}
+              />
+            ))}
+          </div>
+        )}
 
         {showAddModal && (
           <AddAppModal
@@ -163,19 +175,19 @@ function AppGridItem({ shortcut, editMode, onRemove }: { shortcut: Shortcut; edi
           &times;
         </button>
       )}
-      <div className="w-11 h-11 rounded-2xl bg-[var(--bg-tertiary)] flex items-center justify-center overflow-hidden shadow-sm group-hover:shadow-md transition-shadow">
+      <div className="w-14 h-14 rounded-2xl bg-[var(--bg-tertiary)]/40 backdrop-blur-sm flex items-center justify-center overflow-hidden shadow-sm group-hover:shadow-md transition-shadow">
         {iconFailed ? (
-          <img src={DHURTA_ICON} alt="" className="w-7 h-7 object-contain" />
+          <img src={DHURTA_ICON} alt="" className="w-9 h-9 object-contain" />
         ) : (
           <img
             src={faviconUrl}
             alt=""
-            className="w-7 h-7 rounded-lg object-contain"
+            className="w-9 h-9 rounded-lg object-contain"
             onError={() => setIconFailed(true)}
           />
         )}
       </div>
-      <span className="text-[9px] font-medium text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] truncate max-w-full text-center leading-tight">
+      <span className="text-[10px] font-medium text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] truncate max-w-full text-center leading-tight">
         {shortcut.name}
       </span>
     </a>

@@ -19,11 +19,18 @@ export interface HomeSettings {
   appGridAlign: 'left' | 'center' | 'right';
   showAppGrid: boolean;
   appGridPerPage: number;
-  backgroundType: 'solid' | 'gradient';
+  backgroundType: 'solid' | 'gradient' | 'senses';
   backgroundGradient: string;
   clockFormat: '12h' | '24h';
   shortcutsStyle: 'grid' | 'compact';
   maxShortcuts: number;
+  sensesEnabled: boolean;
+  sensesTopic: string;
+  sensesRefresh: 'every' | 'hourly' | 'daily';
+  sensesDim: number;
+  sensesBlur: number;
+  sensesMediaType: 'photo' | 'video' | 'both';
+  sensesVideoSpeed: number;
 }
 
 const STORAGE_KEY = 'dhurta-home-settings';
@@ -72,8 +79,6 @@ const DEFAULT_APP_GRID: Shortcut[] = [
   { id: 'ag-maps', name: 'Maps', url: 'https://maps.google.com', icon: appFavicon('https://maps.google.com') },
   { id: 'ag-drive', name: 'Drive', url: 'https://drive.google.com', icon: appFavicon('https://drive.google.com') },
   { id: 'ag-github', name: 'GitHub', url: 'https://github.com', icon: appFavicon('https://github.com') },
-  { id: 'ag-reddit', name: 'Reddit', url: 'https://reddit.com', icon: appFavicon('https://reddit.com') },
-  { id: 'ag-twitter', name: 'X', url: 'https://x.com', icon: appFavicon('https://x.com') },
 ];
 
 const defaults: HomeSettings = {
@@ -88,11 +93,18 @@ const defaults: HomeSettings = {
   appGridAlign: 'center',
   showAppGrid: true,
   appGridPerPage: 8,
-  backgroundType: 'solid',
+  backgroundType: 'senses',
   backgroundGradient: 'dark',
   clockFormat: '24h',
   shortcutsStyle: 'grid',
   maxShortcuts: 8,
+  sensesEnabled: true,
+  sensesTopic: 'featured',
+  sensesRefresh: 'hourly',
+  sensesDim: 40,
+  sensesBlur: 0,
+  sensesMediaType: 'both',
+  sensesVideoSpeed: 0.6,
 };
 
 function load(): HomeSettings {

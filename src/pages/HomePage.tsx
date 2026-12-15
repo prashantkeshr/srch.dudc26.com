@@ -12,12 +12,27 @@ import { ShortcutsGrid } from '../components/home/ShortcutsGrid';
 import { AppDrawer } from '../components/home/AppDrawer';
 import { ClockGreeting } from '../components/home/ClockGreeting';
 import { AppShortcutGrid } from '../components/home/GlassAppSections';
+import { SensesBackground } from '../components/home/SensesBackground';
+import { useSensesBackground } from '../hooks/useSensesBackground';
+import type { SensesTopic, SensesRefresh, SensesMediaType } from '../hooks/useSensesBackground';
 
 export function HomePage() {
   const navigate = useNavigate();
   const { isDark, toggleTheme } = useTheme();
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const { settings, update, addShortcut, removeShortcut } = useHomeSettings();
+
+  const { current: bgImage, loaded: bgLoaded, credit: bgCredit, pickNext: bgNext, videoSpeed } = useSensesBackground({
+    enabled: settings.sensesEnabled && settings.backgroundType === 'senses',
+    topic: settings.sensesTopic as SensesTopic,
+    refresh: settings.sensesRefresh as SensesRefresh,
+    dim: settings.sensesDim,
+    blur: settings.sensesBlur,
+    mediaType: (settings.sensesMediaType ?? 'both') as SensesMediaType,
+    videoSpeed: settings.sensesVideoSpeed ?? 0.6,
+  });
+
+  const hasSensesBg = settings.sensesEnabled && settings.backgroundType === 'senses' && bgLoaded;
 
   usePageTitle();
 
@@ -44,7 +59,18 @@ export function HomePage() {
   const selectedEngine = getEngineById(settings.selectedEngine);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[var(--bg-primary)]">
+    <div className={`min-h-screen flex flex-col ${hasSensesBg ? 'bg-transparent' : 'bg-[var(--bg-primary)]'}`}>
+      {hasSensesBg && (
+        <SensesBackground
+          image={bgImage}
+          loaded={bgLoaded}
+          dim={settings.sensesDim}
+          blur={settings.sensesBlur}
+          credit={bgCredit}
+          onNext={bgNext}
+          videoSpeed={videoSpeed}
+        />
+      )}
       {/* Top bar */}
       <header className="relative z-20 flex items-center justify-between px-4 py-3">
         <AppDrawer
@@ -74,7 +100,7 @@ export function HomePage() {
         Skip to main content
       </a>
 
-      <main id="main-content" className="flex-1 flex flex-col items-center justify-center px-4 -mt-4">
+      <main id="main-content" className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 -mt-4">
         <div className="w-full max-w-2xl text-center space-y-5" style={{ minHeight: '480px' }}>
 
           {/* Swipeable App Grid */}
@@ -183,7 +209,7 @@ export function HomePage() {
         </div>
       </main>
 
-      <footer className="py-5 text-center space-y-1">
+      <footer className="relative z-10 py-5 text-center space-y-1">
         <p className="text-[10px] text-[var(--text-tertiary)] font-modern tracking-wide">
           Privacy-first search powered by open-source providers
         </p>

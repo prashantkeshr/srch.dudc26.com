@@ -295,6 +295,22 @@ body {
 .font-script { font-family: var(--font-script); }
 .font-modern { font-family: var(--font-modern); }
 
+/* Senses Ken Burns — slow pan and zoom */
+@keyframes senses-drift {
+  0% { transform: scale(1.05) translate(0, 0); }
+  50% { transform: scale(1.15) translate(-1.5%, -1%); }
+  100% { transform: scale(1.05) translate(0, 0); }
+}
+
+.senses-ken-burns {
+  animation: senses-drift 30s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .senses-ken-burns { animation: none; transform: scale(1.02); }
+}
+
 /* Ambient AI Aura — animated gradient glow border */
 @property --aura-angle {
   syntax: "<angle>";

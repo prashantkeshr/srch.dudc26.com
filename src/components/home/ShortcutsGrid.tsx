@@ -74,7 +74,7 @@ export function ShortcutsGrid({ shortcuts, onAdd, onRemove, maxShortcuts = 8, st
                 className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-500 text-white flex items-center justify-center text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity z-10"
               >x</button>
             )}
-            <div className="w-12 h-12 rounded-2xl bg-[var(--bg-tertiary)] flex items-center justify-center overflow-hidden shadow-sm">
+            <div className="w-12 h-12 rounded-2xl bg-[var(--bg-tertiary)]/40 backdrop-blur-sm flex items-center justify-center overflow-hidden shadow-sm">
               <ShortcutIcon shortcut={sc} size={28} />
             </div>
             <span className="text-[10px] font-medium text-[var(--text-secondary)] group-hover:text-[var(--text-primary)] truncate max-w-full text-center leading-tight">{sc.name}</span>

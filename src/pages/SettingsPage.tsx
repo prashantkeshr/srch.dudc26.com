@@ -7,6 +7,8 @@ import { SEARCH_ENGINES } from '../data/searchEngines';
 import { SunIcon, MoonIcon } from '../components/common/Icons';
 import { clearCache } from '../cache/searchCache';
 import { clearHistory } from '../cache/searchHistory';
+import { clearBackgroundCache } from '../cache/backgroundCache';
+import { SENSES_TOPICS } from '../hooks/useSensesBackground';
 import { loadAISettings, saveAISettings, detectAvailableProviders, getOllamaAI } from '../ai';
 import type { AIProviderStatus } from '../ai';
 
@@ -96,6 +98,144 @@ export function SettingsPage() {
                 ))}
               </div>
             </div>
+          </div>
+        </section>
+
+        <section>
+          <h2 className="text-base font-semibold text-[var(--text-primary)] mb-4">Background — Senses</h2>
+          <p className="text-xs text-[var(--text-tertiary)] mb-3">Beautiful landscape photos from Senses (senses.dhurta.org), cached offline for instant loading.</p>
+          <div className="rounded-xl border border-[var(--border-primary)] bg-[var(--bg-primary)] divide-y divide-[var(--border-primary)]">
+            <div className="p-4 flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-[var(--text-primary)]">Senses Background</p>
+                <p className="text-xs text-[var(--text-tertiary)] mt-0.5">Show photo backgrounds from Senses</p>
+              </div>
+              <button
+                onClick={() => {
+                  const next = !homeSettings.sensesEnabled;
+                  updateHome('sensesEnabled', next);
+                  updateHome('backgroundType', next ? 'senses' : 'solid');
+                }}
+                className={`w-11 h-6 rounded-full transition-colors relative ${homeSettings.sensesEnabled ? 'bg-[var(--color-blue-600)]' : 'bg-[var(--bg-tertiary)]'}`}
+              >
+                <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${homeSettings.sensesEnabled ? 'translate-x-5' : ''}`} />
+              </button>
+            </div>
+
+            {homeSettings.sensesEnabled && (
+              <>
+                <div className="p-4 flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-[var(--text-primary)]">Topic</p>
+                    <p className="text-xs text-[var(--text-tertiary)] mt-0.5">What kind of backgrounds to show</p>
+                  </div>
+                  <select
+                    value={homeSettings.sensesTopic}
+                    onChange={(e) => updateHome('sensesTopic', e.target.value)}
+                    className="px-3 py-1.5 rounded-lg text-sm bg-[var(--bg-secondary)] border border-[var(--border-primary)] text-[var(--text-primary)] outline-none focus:border-[var(--color-blue-500)] capitalize"
+                  >
+                    {SENSES_TOPICS.map(t => (
+                      <option key={t} value={t} className="capitalize">{t.charAt(0).toUpperCase() + t.slice(1)}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="p-4 flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-[var(--text-primary)]">Media Type</p>
+                    <p className="text-xs text-[var(--text-tertiary)] mt-0.5">Photos, videos, or both</p>
+                  </div>
+                  <select
+                    value={homeSettings.sensesMediaType ?? 'both'}
+                    onChange={(e) => updateHome('sensesMediaType', e.target.value as 'photo' | 'video' | 'both')}
+                    className="px-3 py-1.5 rounded-lg text-sm bg-[var(--bg-secondary)] border border-[var(--border-primary)] text-[var(--text-primary)] outline-none focus:border-[var(--color-blue-500)]"
+                  >
+                    <option value="both">Photos & Videos</option>
+                    <option value="photo">Photos only</option>
+                    <option value="video">Videos only</option>
+                  </select>
+                </div>
+
+                {(homeSettings.sensesMediaType ?? 'both') !== 'photo' && (
+                  <div className="p-4">
+                    <div className="flex items-center justify-between mb-2">
+                      <p className="text-sm font-medium text-[var(--text-primary)]">Video Speed</p>
+                      <span className="text-xs text-[var(--text-tertiary)] font-mono">{(homeSettings.sensesVideoSpeed ?? 0.6).toFixed(1)}x</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0.3"
+                      max="1.0"
+                      step="0.1"
+                      value={homeSettings.sensesVideoSpeed ?? 0.6}
+                      onChange={(e) => updateHome('sensesVideoSpeed', Number(e.target.value))}
+                      className="w-full accent-[var(--color-blue-600)]"
+                    />
+                    <p className="text-[10px] text-[var(--text-tertiary)] mt-1">Slow-motion cinematic feel — lower is slower</p>
+                  </div>
+                )}
+
+                <div className="p-4 flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-[var(--text-primary)]">Change Background</p>
+                    <p className="text-xs text-[var(--text-tertiary)] mt-0.5">How often to show a new background</p>
+                  </div>
+                  <select
+                    value={homeSettings.sensesRefresh}
+                    onChange={(e) => updateHome('sensesRefresh', e.target.value as 'every' | 'hourly' | 'daily')}
+                    className="px-3 py-1.5 rounded-lg text-sm bg-[var(--bg-secondary)] border border-[var(--border-primary)] text-[var(--text-primary)] outline-none focus:border-[var(--color-blue-500)]"
+                  >
+                    <option value="every">Every page load</option>
+                    <option value="hourly">Hourly</option>
+                    <option value="daily">Daily</option>
+                  </select>
+                </div>
+
+                <div className="p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-sm font-medium text-[var(--text-primary)]">Dim</p>
+                    <span className="text-xs text-[var(--text-tertiary)] font-mono">{homeSettings.sensesDim}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="80"
+                    value={homeSettings.sensesDim}
+                    onChange={(e) => updateHome('sensesDim', Number(e.target.value))}
+                    className="w-full accent-[var(--color-blue-600)]"
+                  />
+                  <p className="text-[10px] text-[var(--text-tertiary)] mt-1">Darken the background for better readability</p>
+                </div>
+
+                <div className="p-4">
+                  <div className="flex items-center justify-between mb-2">
+                    <p className="text-sm font-medium text-[var(--text-primary)]">Blur</p>
+                    <span className="text-xs text-[var(--text-tertiary)] font-mono">{homeSettings.sensesBlur}px</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="16"
+                    value={homeSettings.sensesBlur}
+                    onChange={(e) => updateHome('sensesBlur', Number(e.target.value))}
+                    className="w-full accent-[var(--color-blue-600)]"
+                  />
+                </div>
+
+                <div className="p-4 flex items-center justify-between">
+                  <div>
+                    <p className="text-sm font-medium text-[var(--text-primary)]">Clear Background Cache</p>
+                    <p className="text-xs text-[var(--text-tertiary)] mt-0.5">Force fresh photos on next load</p>
+                  </div>
+                  <button
+                    onClick={() => clearBackgroundCache()}
+                    className="px-4 py-1.5 rounded-lg text-sm font-medium border border-[var(--border-primary)] text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] transition-colors"
+                  >
+                    Refresh
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </section>
 

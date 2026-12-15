@@ -11,7 +11,7 @@ interface CacheEntry {
 }
 
 const DB_NAME = 'dhurta-search';
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 const STORE_NAME = 'search-cache';
 const TTL_MS = 30 * 60 * 1000; // 30 minutes
 
@@ -34,6 +34,9 @@ function openDB(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains('bookmarks')) {
         const bStore = db.createObjectStore('bookmarks', { keyPath: 'id' });
         bStore.createIndex('savedAt', 'savedAt');
+      }
+      if (!db.objectStoreNames.contains('senses-backgrounds')) {
+        db.createObjectStore('senses-backgrounds');
       }
     };
     request.onsuccess = () => resolve(request.result);
