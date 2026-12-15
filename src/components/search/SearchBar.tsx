@@ -17,6 +17,7 @@ export function SearchBar({ initialQuery = '', onSearch, suggestions: externalSu
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(-1);
   const [historySuggestions, setHistorySuggestions] = useState<HistoryEntry[]>([]);
+  const [isFocused, setIsFocused] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const { suggestions: autoSuggestions, fetchSuggestions, clearSuggestions } = useAutocomplete();
@@ -91,71 +92,81 @@ export function SearchBar({ initialQuery = '', onSearch, suggestions: externalSu
 
   const isHero = variant === 'hero';
 
+  const hasText = query.length > 0;
+  const auraState = isFocused || hasText ? 'aura-focus' : 'aura-idle';
+
   return (
     <div ref={wrapperRef} className="relative w-full" role="combobox" aria-expanded={showSuggestions && allSuggestionItems.length > 0} aria-haspopup="listbox">
       <form onSubmit={handleSubmit} role="search" aria-label="Search the web">
-        <div className={`
-          flex items-center gap-2 sm:gap-3 rounded-full border transition-all duration-200
-          ${isHero
-            ? 'px-4 sm:px-5 py-2.5 sm:py-3 shadow-[var(--shadow-search)] border-[var(--border-primary)] bg-[var(--surface-search)] hover:shadow-[var(--shadow-md)] focus-within:shadow-[var(--shadow-lg)] focus-within:border-[var(--color-blue-500)]'
-            : 'px-4 py-2.5 shadow-[var(--shadow-sm)] border-[var(--border-primary)] bg-[var(--surface-search)] focus-within:border-[var(--color-blue-500)]'
-          }
-        `}>
-          <SearchIcon size={isHero ? 20 : 18} className="text-[var(--text-tertiary)] shrink-0" aria-hidden="true" />
-          <input
-            ref={inputRef}
-            type="text"
-            value={query}
-            onChange={(e) => {
-              const val = e.target.value;
-              setQuery(val);
-              setShowSuggestions(val.length > 0);
-              setSelectedIndex(-1);
-              fetchSuggestions(val);
-            }}
-            onFocus={() => query.length > 0 && allSuggestionItems.length > 0 && setShowSuggestions(true)}
-            onKeyDown={handleKeyDown}
-            placeholder="Search the web privately..."
-            autoFocus={autoFocus}
-            role="searchbox"
-            aria-autocomplete="list"
-            aria-controls="search-suggestions"
-            aria-activedescendant={selectedIndex >= 0 ? `suggestion-${selectedIndex}` : undefined}
-            className={`
-              flex-1 bg-transparent outline-none text-[var(--text-primary)] placeholder-[var(--text-tertiary)]
-              ${isHero ? 'text-base' : 'text-sm'}
-            `}
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => { setQuery(''); inputRef.current?.focus(); }}
-              className="text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors"
-              aria-label="Clear search"
-            >
-              <XIcon size={isHero ? 16 : 14} />
-            </button>
-          )}
-          {voiceSupported && (
-            <button
-              type="button"
-              onClick={isListening ? stopListening : startListening}
-              className={`transition-colors ${isListening ? 'text-red-500 animate-pulse' : 'text-[var(--text-tertiary)] hover:text-[var(--color-blue-500)]'}`}
-              aria-label={isListening ? 'Stop listening' : 'Voice search'}
-              title={isListening ? 'Stop listening' : 'Voice search'}
-            >
-              <MicIcon size={isHero ? 20 : 18} />
-            </button>
-          )}
-          {isHero && (
-            <button
-              type="submit"
-              className="ml-1 bg-gradient-to-r from-[var(--color-blue-600)] to-[var(--color-cyan-500)] text-white rounded-full p-2.5 hover:opacity-90 transition-opacity"
-              aria-label="Search"
-            >
-              <ArrowRightIcon size={18} />
-            </button>
-          )}
+        <div className={`search-aura-wrap ${auraState}`}>
+          <div className={`
+            relative z-[1] flex items-center gap-2 sm:gap-3 rounded-full border border-transparent transition-all duration-200
+            ${isHero
+              ? 'px-4 sm:px-5 py-2.5 sm:py-3 bg-[var(--surface-search)]'
+              : 'px-4 py-2.5 bg-[var(--surface-search)]'
+            }
+          `}>
+            <SearchIcon size={isHero ? 20 : 18} className="text-[var(--text-tertiary)] shrink-0" aria-hidden="true" />
+            <input
+              ref={inputRef}
+              type="text"
+              value={query}
+              onChange={(e) => {
+                const val = e.target.value;
+                setQuery(val);
+                setShowSuggestions(val.length > 0);
+                setSelectedIndex(-1);
+                fetchSuggestions(val);
+              }}
+              onFocus={() => {
+                setIsFocused(true);
+                if (query.length > 0 && allSuggestionItems.length > 0) setShowSuggestions(true);
+              }}
+              onBlur={() => setIsFocused(false)}
+              onKeyDown={handleKeyDown}
+              placeholder="Search the web privately..."
+              autoFocus={autoFocus}
+              role="searchbox"
+              aria-autocomplete="list"
+              aria-controls="search-suggestions"
+              aria-activedescendant={selectedIndex >= 0 ? `suggestion-${selectedIndex}` : undefined}
+              className={`
+                flex-1 bg-transparent outline-none text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus-visible:outline-none
+                ${isHero ? 'text-base' : 'text-sm'}
+              `}
+              style={{ outline: 'none' }}
+            />
+            {query && (
+              <button
+                type="button"
+                onClick={() => { setQuery(''); inputRef.current?.focus(); }}
+                className="text-[var(--text-tertiary)] hover:text-[var(--text-primary)] transition-colors"
+                aria-label="Clear search"
+              >
+                <XIcon size={isHero ? 16 : 14} />
+              </button>
+            )}
+            {voiceSupported && (
+              <button
+                type="button"
+                onClick={isListening ? stopListening : startListening}
+                className={`transition-colors ${isListening ? 'text-red-500 animate-pulse' : 'text-[var(--text-tertiary)] hover:text-[var(--color-blue-500)]'}`}
+                aria-label={isListening ? 'Stop listening' : 'Voice search'}
+                title={isListening ? 'Stop listening' : 'Voice search'}
+              >
+                <MicIcon size={isHero ? 20 : 18} />
+              </button>
+            )}
+            {isHero && (
+              <button
+                type="submit"
+                className="ml-1 bg-gradient-to-r from-[var(--color-blue-600)] to-[var(--color-cyan-500)] text-white rounded-full p-2.5 hover:opacity-90 transition-opacity"
+                aria-label="Search"
+              >
+                <ArrowRightIcon size={18} />
+              </button>
+            )}
+          </div>
         </div>
       </form>
 

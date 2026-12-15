@@ -10,7 +10,6 @@ import { getEngineById, getSearchUrl } from '../data/searchEngines';
 import { SearchEngineSelector } from '../components/home/SearchEngineSelector';
 import { ShortcutsGrid } from '../components/home/ShortcutsGrid';
 import { AppDrawer } from '../components/home/AppDrawer';
-import { EcosystemGrid } from '../components/home/EcosystemGrid';
 import { ClockGreeting } from '../components/home/ClockGreeting';
 import { AppShortcutGrid } from '../components/home/GlassAppSections';
 
@@ -54,7 +53,6 @@ export function HomePage() {
           onRemove={(id) => removeShortcut(id, 'drawerShortcuts')}
         />
         <div className="flex items-center gap-0.5">
-          <EcosystemGrid />
           <button
             onClick={toggleTheme}
             className="p-2.5 rounded-xl text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-all"
@@ -77,7 +75,7 @@ export function HomePage() {
       </a>
 
       <main id="main-content" className="flex-1 flex flex-col items-center justify-center px-4 -mt-4">
-        <div className="w-full max-w-2xl text-center space-y-5">
+        <div className="w-full max-w-2xl text-center space-y-5" style={{ minHeight: '480px' }}>
 
           {/* Swipeable App Grid */}
           {settings.showAppGrid && (
@@ -91,14 +89,14 @@ export function HomePage() {
           )}
 
           {/* Dhurta Logo & Brand */}
-          <div className="flex flex-col items-center justify-center gap-2">
+          <div className="flex flex-col items-center justify-center gap-3">
             <img
               src="/dhurta-icon.png"
               alt="Dhurta"
-              className="w-14 h-14 object-contain select-none dhurta-icon-glow"
+              className="w-16 h-16 object-contain select-none dhurta-icon-glow"
               draggable={false}
             />
-            <h1 className="text-2xl font-bold brand-text-animated font-script select-none" style={{ animation: 'brand-shimmer 4s ease-in-out infinite, brand-float 6s ease-in-out infinite' }}>
+            <h1 className="text-4xl font-bold brand-text-animated font-script select-none" style={{ animation: 'brand-shimmer 4s ease-in-out infinite, brand-float 6s ease-in-out infinite' }}>
               Dhurta Search
             </h1>
           </div>

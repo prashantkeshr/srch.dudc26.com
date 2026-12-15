@@ -66,18 +66,14 @@ export const MEDIA_SITES: Shortcut[] = [
 ];
 
 const DEFAULT_APP_GRID: Shortcut[] = [
-  { id: 'ag-suite', name: 'Suite', url: 'https://suite.dhurta.org', icon: appFavicon('https://suite.dhurta.org') },
-  { id: 'ag-sync', name: 'Sync', url: 'https://sync.dhurta.org', icon: appFavicon('https://sync.dhurta.org') },
-  { id: 'ag-senses', name: 'Senses', url: 'https://senses.dhurta.org', icon: appFavicon('https://senses.dhurta.org') },
-  { id: 'ag-movi', name: 'MOVI', url: 'https://movi.guru', icon: appFavicon('https://movi.guru') },
-  { id: 'ag-voltara', name: 'Voltara', url: 'https://voltara.dhurta.com', icon: appFavicon('https://voltara.dhurta.com') },
-  { id: 'ag-career', name: 'Career', url: 'https://careerstudio.dhurta.org', icon: appFavicon('https://careerstudio.dhurta.org') },
-  { id: 'ag-kernal', name: 'Kernal', url: 'https://kernal.dhurta.org', icon: appFavicon('https://kernal.dhurta.org') },
-  { id: 'ag-personality', name: 'Personality', url: 'https://personality.dhurta.org', icon: appFavicon('https://personality.dhurta.org') },
-  { id: 'ag-telepathy', name: 'Telepathy', url: 'https://telepathy.dhurta.com', icon: appFavicon('https://telepathy.dhurta.com') },
-  { id: 'ag-veda', name: 'Veda', url: 'https://veda.dhurta.org', icon: appFavicon('https://veda.dhurta.org') },
-  { id: 'ag-prayogika', name: 'Prayogika', url: 'https://practiclelab.dhurta.org', icon: appFavicon('https://practiclelab.dhurta.org') },
-  { id: 'ag-creation', name: 'Creation', url: 'https://dhurta.org', icon: appFavicon('https://dhurta.org') },
+  { id: 'ag-youtube', name: 'YouTube', url: 'https://youtube.com', icon: appFavicon('https://youtube.com') },
+  { id: 'ag-gmail', name: 'Gmail', url: 'https://mail.google.com', icon: appFavicon('https://mail.google.com') },
+  { id: 'ag-outlook', name: 'Outlook', url: 'https://outlook.live.com', icon: appFavicon('https://outlook.live.com') },
+  { id: 'ag-maps', name: 'Maps', url: 'https://maps.google.com', icon: appFavicon('https://maps.google.com') },
+  { id: 'ag-drive', name: 'Drive', url: 'https://drive.google.com', icon: appFavicon('https://drive.google.com') },
+  { id: 'ag-github', name: 'GitHub', url: 'https://github.com', icon: appFavicon('https://github.com') },
+  { id: 'ag-reddit', name: 'Reddit', url: 'https://reddit.com', icon: appFavicon('https://reddit.com') },
+  { id: 'ag-twitter', name: 'X', url: 'https://x.com', icon: appFavicon('https://x.com') },
 ];
 
 const defaults: HomeSettings = {
