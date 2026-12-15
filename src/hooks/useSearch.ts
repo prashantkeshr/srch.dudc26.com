@@ -26,6 +26,17 @@ import { AskUbuntuProvider } from '../providers/askubuntu';
 import { WikiquoteProvider } from '../providers/wikiquote';
 import { WikibooksProvider } from '../providers/wikibooks';
 import { CurrentsProvider } from '../providers/currents';
+import { OpenLibraryProvider } from '../providers/openlibrary';
+import { SemanticScholarProvider } from '../providers/semanticscholar';
+import { DevToProvider } from '../providers/devto';
+import { CrossRefProvider } from '../providers/crossref';
+import { NominatimProvider } from '../providers/nominatim';
+import { MusicBrainzProvider } from '../providers/musicbrainz';
+import { WikivoyageProvider } from '../providers/wikivoyage';
+import { WikimediaCommonsProvider } from '../providers/mediawikicommons';
+import { LobstersProvider } from '../providers/lobsters';
+import { ArxivProvider } from '../providers/arxiv';
+import { MixernoProvider } from '../providers/mixerno';
 import { addHistoryEntry } from '../cache/searchHistory';
 import { getSettings } from './useSettings';
 
@@ -55,6 +66,17 @@ function initProviders() {
   providerRegistry.register(new WikiquoteProvider());
   providerRegistry.register(new WikibooksProvider());
   providerRegistry.register(new CurrentsProvider());
+  providerRegistry.register(new OpenLibraryProvider());
+  providerRegistry.register(new SemanticScholarProvider());
+  providerRegistry.register(new DevToProvider());
+  providerRegistry.register(new CrossRefProvider());
+  providerRegistry.register(new NominatimProvider());
+  providerRegistry.register(new MusicBrainzProvider());
+  providerRegistry.register(new WikivoyageProvider());
+  providerRegistry.register(new WikimediaCommonsProvider());
+  providerRegistry.register(new LobstersProvider());
+  providerRegistry.register(new ArxivProvider());
+  providerRegistry.register(new MixernoProvider());
 }
 
 initProviders();
