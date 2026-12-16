@@ -33,21 +33,20 @@ export function ClockGreeting({ format = '12h', showGreeting = true, userName = 
     <div className="text-center select-none space-y-3">
       <div className="flex items-center justify-center">
         <div className="inline-flex items-baseline gap-1 px-6 py-2 rounded-2xl" style={{ background: 'rgba(255,255,255,0.03)' }}>
-          <span className="text-7xl font-extralight tracking-tighter text-[var(--text-primary)] tabular-nums" style={{ fontFamily: "'Outfit', 'SF Pro Display', system-ui, sans-serif", fontVariantNumeric: 'tabular-nums' }}>
+          <span className="text-7xl font-bold tracking-tight text-[var(--text-primary)] tabular-nums font-brand" style={{ fontVariantNumeric: 'tabular-nums' }}>
             {h}
           </span>
           <span
-            className="text-5xl font-thin transition-all duration-500"
+            className="text-5xl font-bold transition-all duration-500 font-brand"
             style={{
               opacity: colonVisible ? 0.9 : 0.15,
               color: 'var(--color-blue-500)',
-              fontFamily: "'Outfit', system-ui, sans-serif",
               transform: `scaleY(${colonVisible ? 1 : 0.95})`,
             }}
           >
             :
           </span>
-          <span className="text-7xl font-extralight tracking-tighter text-[var(--text-primary)] tabular-nums" style={{ fontFamily: "'Outfit', 'SF Pro Display', system-ui, sans-serif", fontVariantNumeric: 'tabular-nums' }}>
+          <span className="text-7xl font-bold tracking-tight text-[var(--text-primary)] tabular-nums font-brand" style={{ fontVariantNumeric: 'tabular-nums' }}>
             {m}
           </span>
           {ampm && (
@@ -57,10 +56,10 @@ export function ClockGreeting({ format = '12h', showGreeting = true, userName = 
       </div>
       {showGreeting && (
         <div className="space-y-1.5">
-          <p className="text-base font-medium text-[var(--text-secondary)] font-elegant tracking-wide">
-            {greeting}, <span className="brand-text-animated">{userName}</span>
+          <p className="text-lg font-medium text-[var(--text-secondary)] font-elegant tracking-wide">
+            {greeting}, <span className="brand-text-animated font-brand">{userName}</span>
           </p>
-          <p className="text-xs text-[var(--text-tertiary)] font-modern tracking-widest uppercase">
+          <p className="text-xs text-[var(--text-tertiary)] font-brand tracking-[0.2em] uppercase">
             {dateStr}
           </p>
         </div>

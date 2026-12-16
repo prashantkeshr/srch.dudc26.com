@@ -50,13 +50,9 @@ export function GoPage() {
         {/* Header */}
         <div className="px-6 py-5 bg-gradient-to-r from-[var(--color-blue-600)] to-[var(--color-cyan-500)]">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur flex items-center justify-center">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round">
-                <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-            </div>
+            <img src="/dhurta-icon.png" alt="Dhurta" className="w-10 h-10 object-contain" />
             <div>
-              <p className="text-white font-semibold text-sm">Dhurta Search</p>
+              <p className="text-white font-brand text-sm tracking-wide">Dhurta Search</p>
               <p className="text-white/70 text-xs">Shared via search.dhurta.com</p>
             </div>
           </div>

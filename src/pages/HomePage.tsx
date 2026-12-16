@@ -119,10 +119,10 @@ export function HomePage() {
             <img
               src="/dhurta-icon.png"
               alt="Dhurta"
-              className="w-16 h-16 object-contain select-none dhurta-icon-glow"
+              className="w-20 h-20 object-contain select-none dhurta-icon-glow"
               draggable={false}
             />
-            <h1 className="text-4xl font-bold brand-text-animated font-script select-none" style={{ animation: 'brand-shimmer 4s ease-in-out infinite, brand-float 6s ease-in-out infinite' }}>
+            <h1 className="text-4xl brand-text-animated font-brand select-none tracking-wide" style={{ animation: 'brand-shimmer 4s ease-in-out infinite, brand-float 6s ease-in-out infinite' }}>
               Dhurta Search
             </h1>
           </div>

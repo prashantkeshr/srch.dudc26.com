@@ -21,14 +21,14 @@ export function Header({ query, category, suggestions = [], onSearch, onCategory
     <header className="sticky top-0 z-40 bg-[var(--bg-primary)] border-b border-[var(--border-primary)]">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
         <div className="flex items-center gap-3 sm:gap-5 py-2.5">
-          <Link to="/" className="shrink-0 flex items-center gap-1.5 group" aria-label="Dhurta Search home">
+          <Link to="/" className="shrink-0 flex items-center gap-2 group" aria-label="Dhurta Search home">
             <img
               src="/dhurta-icon.png"
               alt="Dhurta"
-              className="w-8 h-8 object-contain group-hover:scale-105 transition-transform"
+              className="w-9 h-9 object-contain group-hover:scale-105 transition-transform"
               draggable={false}
             />
-            <span className="hidden sm:inline text-[1.0625rem] font-bold font-display bg-gradient-to-r from-[var(--color-blue-500)] to-[var(--color-cyan-500)] bg-clip-text text-transparent leading-none tracking-tight">
+            <span className="hidden sm:inline text-lg font-brand brand-text-animated leading-none tracking-wide">
               Dhurta
             </span>
           </Link>

@@ -37,6 +37,7 @@
   --font-elegant: "Playfair Display", Georgia, serif;
   --font-script: "Dancing Script", cursive;
   --font-modern: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-brand: "Black Ops One", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
@@ -300,6 +301,7 @@ body {
 .font-elegant { font-family: var(--font-elegant); }
 .font-script { font-family: var(--font-script); }
 .font-modern { font-family: var(--font-modern); }
+.font-brand { font-family: var(--font-brand); }
 
 /* Senses Ken Burns — slow pan and zoom */
 @keyframes senses-drift {
