@@ -1,5 +1,6 @@
 import type { KnowledgeResult } from '../../types/search';
 import { ExternalLinkIcon } from '../common/Icons';
+import { SharePopup } from './SharePopup';
 
 interface KnowledgePanelProps {
   data: KnowledgeResult;
@@ -15,10 +16,17 @@ export function KnowledgePanel({ data }: KnowledgePanelProps) {
       )}
 
       <div className="p-6">
-        <h2 className="text-2xl font-normal text-[var(--text-primary)]">{data.title}</h2>
-        {data.subtitle && (
-          <p className="mt-1 text-sm text-[var(--text-tertiary)]">{data.subtitle}</p>
-        )}
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <h2 className="text-2xl font-normal text-[var(--text-primary)]">{data.title}</h2>
+            {data.subtitle && (
+              <p className="mt-1 text-sm text-[var(--text-tertiary)]">{data.subtitle}</p>
+            )}
+          </div>
+          {data.source?.url && (
+            <SharePopup url={data.source.url} title={data.title} description={data.description} />
+          )}
+        </div>
         {data.description && (
           <p className="mt-4 text-sm text-[var(--text-secondary)] leading-[1.6]">{data.description}</p>
         )}

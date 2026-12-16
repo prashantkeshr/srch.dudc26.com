@@ -7,6 +7,7 @@ import { ResultsPage } from './pages/ResultsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { BookmarksPage } from './pages/BookmarksPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { GoPage } from './pages/GoPage';
 
 export default function App() {
   return (
@@ -18,6 +19,7 @@ export default function App() {
             <Route path="/search" element={<ResultsPage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="/bookmarks" element={<BookmarksPage />} />
+            <Route path="/go" element={<GoPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
           <MobileNav />

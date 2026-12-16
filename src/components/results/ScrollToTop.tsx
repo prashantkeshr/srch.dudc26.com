@@ -16,14 +16,14 @@ export function ScrollToTop() {
   }, []);
 
   const share = useCallback(async () => {
-    const url = window.location.href;
+    const shareUrl = `https://search.dhurta.com${window.location.pathname}${window.location.search}`;
     if (navigator.share) {
       try {
-        await navigator.share({ title: document.title, url });
+        await navigator.share({ title: document.title, url: shareUrl });
         return;
       } catch { /* user cancelled or not supported */ }
     }
-    await navigator.clipboard.writeText(url);
+    await navigator.clipboard.writeText(shareUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }, []);

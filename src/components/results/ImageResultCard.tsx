@@ -1,4 +1,5 @@
 import type { ImageResult } from '../../types/search';
+import { SharePopup } from './SharePopup';
 
 interface ImageResultCardProps {
   result: ImageResult;
@@ -8,11 +9,14 @@ interface ImageResultCardProps {
 
 export function ImageResultCard({ result, onClick, selected }: ImageResultCardProps) {
   return (
-    <button
+    <div
       onClick={onClick}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onClick(); } }}
       className={`group block w-full text-left rounded-xl overflow-hidden bg-[var(--bg-secondary)] hover:shadow-lg transition-all duration-200 cursor-pointer ${selected ? 'ring-2 ring-[var(--color-blue-500)] shadow-lg shadow-blue-500/20' : ''}`}
     >
-      <div className="relative aspect-[4/3] bg-[var(--bg-tertiary)] overflow-hidden">
+      <div className="relative aspect-[3/2] bg-[var(--bg-tertiary)] overflow-hidden">
         <img
           src={result.thumbnailUrl ?? result.imageUrl}
           alt={result.title}
@@ -41,12 +45,17 @@ export function ImageResultCard({ result, onClick, selected }: ImageResultCardPr
           </div>
         )}
       </div>
-      <div className="px-2.5 py-2">
-        <p className="text-xs font-medium text-[var(--text-primary)] line-clamp-1 leading-snug">{result.title}</p>
-        {result.creator && (
-          <p className="mt-0.5 text-[11px] text-[var(--text-tertiary)] truncate">{result.creator}</p>
-        )}
+      <div className="px-2.5 py-2 flex items-start gap-1">
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-medium text-[var(--text-primary)] line-clamp-1 leading-snug">{result.title}</p>
+          {result.creator && (
+            <p className="mt-0.5 text-[11px] text-[var(--text-tertiary)] truncate">{result.creator}</p>
+          )}
+        </div>
+        <div className="opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+          <SharePopup url={result.url ?? result.imageUrl ?? ''} title={result.title} description={result.description} />
+        </div>
       </div>
-    </button>
+    </div>
   );
 }
