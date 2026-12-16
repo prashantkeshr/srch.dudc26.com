@@ -19,10 +19,11 @@ export function ImageLightbox({ image, onClose, onPrev, onNext }: ImageLightboxP
 
   useEffect(() => {
     document.addEventListener('keydown', handleKeyDown);
-    document.body.style.overflow = 'hidden';
+    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+    if (isMobile) document.body.style.overflow = 'hidden';
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
-      document.body.style.overflow = '';
+      if (isMobile) document.body.style.overflow = '';
     };
   }, [handleKeyDown]);
 
