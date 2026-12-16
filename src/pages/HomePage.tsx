@@ -14,6 +14,7 @@ import { AppDrawer } from '../components/home/AppDrawer';
 import { ClockGreeting } from '../components/home/ClockGreeting';
 import { AppShortcutGrid } from '../components/home/GlassAppSections';
 import { SensesBackground } from '../components/home/SensesBackground';
+import { ProductTour } from '../components/tour/ProductTour';
 import { useSensesBackground } from '../hooks/useSensesBackground';
 import type { SensesTopic, SensesRefresh, SensesMediaType } from '../hooks/useSensesBackground';
 
@@ -97,6 +98,7 @@ export function HomePage() {
             onClick={() => navigate('/settings')}
             className="p-2.5 rounded-xl text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-all"
             title="Settings"
+            data-tour="settings-btn"
           >
             <SettingsIcon size={18} />
           </button>
@@ -140,7 +142,7 @@ export function HomePage() {
           )}
 
           {/* Main search bar */}
-          <div className="space-y-2 max-w-2xl mx-auto">
+          <div className="space-y-2 max-w-2xl mx-auto" data-tour="search-bar">
             <SearchBar onSearch={handleSearch} variant="hero" autoFocus />
 
             {/* Secondary engine search bar */}
@@ -159,7 +161,7 @@ export function HomePage() {
           </div>
 
           {/* Quick category pills */}
-          <div className="flex flex-wrap justify-center gap-2">
+          <div className="flex flex-wrap justify-center gap-2" data-tour="category-pills">
             {['Wikipedia', 'Images', 'Videos', 'News', 'AI Mode'].map((label) => (
               <button
                 key={label}
@@ -216,6 +218,7 @@ export function HomePage() {
         </div>
       </main>
 
+      <ProductTour />
       <footer className="relative z-10 py-2 text-center space-y-0.5">
         <p className="text-[10px] text-[var(--text-tertiary)] font-modern tracking-wide">
           Privacy-first search powered by open-source providers
