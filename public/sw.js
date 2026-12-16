@@ -1,10 +1,15 @@
-const CACHE_NAME = 'dhurta-search-v3';
+const CACHE_NAME = 'dhurta-search-v4';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json',
-  '/favicon.svg',
+  '/favicon.ico',
+  '/favicon-48.png',
   '/dhurta-icon.png',
+  '/dhurta-icon-192.png',
+  '/dhurta-icon-512.png',
+  '/apple-touch-icon.png',
+  '/og-image.png',
   '/offline.html',
 ];
 
@@ -49,7 +54,7 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  if (url.pathname.match(/\.(js|css|svg|png|jpg|woff2?)$/)) {
+  if (url.pathname.match(/\.(js|css|svg|png|jpg|ico|webp|woff2?)$/)) {
     e.respondWith(
       caches.match(e.request).then((cached) => {
         const fetchPromise = fetch(e.request).then((response) => {

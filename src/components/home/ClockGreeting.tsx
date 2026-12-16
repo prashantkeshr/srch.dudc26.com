@@ -30,14 +30,14 @@ export function ClockGreeting({ format = '12h', showGreeting = true, userName = 
   const dateStr = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
 
   return (
-    <div className="text-center select-none space-y-3">
+    <div className="text-center select-none space-y-1">
       <div className="flex items-center justify-center">
-        <div className="inline-flex items-baseline gap-1 px-6 py-2 rounded-2xl" style={{ background: 'rgba(255,255,255,0.03)' }}>
-          <span className="text-7xl font-bold tracking-tight text-[var(--text-primary)] tabular-nums font-brand" style={{ fontVariantNumeric: 'tabular-nums' }}>
+        <div className="inline-flex items-baseline gap-1 px-4 py-1 rounded-2xl" style={{ background: 'rgba(255,255,255,0.03)' }}>
+          <span className="text-5xl tracking-tight text-[var(--text-primary)] tabular-nums font-brand" style={{ fontVariantNumeric: 'tabular-nums' }}>
             {h}
           </span>
           <span
-            className="text-5xl font-bold transition-all duration-500 font-brand"
+            className="text-3xl transition-all duration-500 font-brand"
             style={{
               opacity: colonVisible ? 0.9 : 0.15,
               color: 'var(--color-blue-500)',
@@ -46,20 +46,20 @@ export function ClockGreeting({ format = '12h', showGreeting = true, userName = 
           >
             :
           </span>
-          <span className="text-7xl font-bold tracking-tight text-[var(--text-primary)] tabular-nums font-brand" style={{ fontVariantNumeric: 'tabular-nums' }}>
+          <span className="text-5xl tracking-tight text-[var(--text-primary)] tabular-nums font-brand" style={{ fontVariantNumeric: 'tabular-nums' }}>
             {m}
           </span>
           {ampm && (
-            <span className="text-sm font-medium text-[var(--text-tertiary)] ml-2 self-end mb-3 font-modern tracking-wider">{ampm}</span>
+            <span className="text-xs font-medium text-[var(--text-tertiary)] ml-1.5 self-end mb-2 font-modern tracking-wider">{ampm}</span>
           )}
         </div>
       </div>
       {showGreeting && (
-        <div className="space-y-1.5">
-          <p className="text-lg font-medium text-[var(--text-secondary)] font-elegant tracking-wide">
+        <div className="space-y-0.5">
+          <p className="text-base font-medium text-[var(--text-secondary)] font-elegant tracking-wide">
             {greeting}, <span className="brand-text-animated font-brand">{userName}</span>
           </p>
-          <p className="text-xs text-[var(--text-tertiary)] font-brand tracking-[0.2em] uppercase">
+          <p className="text-[10px] text-[var(--text-tertiary)] font-brand tracking-[0.2em] uppercase">
             {dateStr}
           </p>
         </div>

@@ -22,6 +22,7 @@ import { AIMode } from '../components/ai/AIMode';
 import { useSearch } from '../hooks/useSearch';
 import { useInfiniteScroll } from '../hooks/useInfiniteScroll';
 import { usePageTitle } from '../hooks/usePageTitle';
+import { usePageMeta } from '../hooks/usePageMeta';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { useTheme } from '../hooks/useTheme';
 import { getInstantAnswer } from '../engines/instant/answers';
@@ -45,6 +46,13 @@ export function ResultsPage() {
   const [focusedResult, setFocusedResult] = useState(-1);
 
   usePageTitle(q, validCat);
+  usePageMeta({
+    title: q ? `${q} — Dhurta Search` : 'Search — Dhurta Search',
+    description: q ? `Private search results for "${q}" on Dhurta Search. No tracking, no data collection.` : 'Search the web privately with Dhurta Search.',
+    canonical: q ? `https://search.dhurta.com/search?q=${encodeURIComponent(q)}&cat=${validCat}` : 'https://search.dhurta.com/search',
+    ogTitle: q ? `${q} — Dhurta Search` : 'Dhurta Search Results',
+    robots: 'noindex, follow',
+  });
 
 
   useKeyboardShortcuts({

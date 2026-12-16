@@ -1,8 +1,13 @@
 import { Link } from 'react-router-dom';
 import { usePageTitle } from '../hooks/usePageTitle';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 export function NotFoundPage() {
   usePageTitle();
+  usePageMeta({
+    title: 'Page Not Found — Dhurta Search',
+    robots: 'noindex, nofollow',
+  });
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-[var(--bg-primary)] px-4">

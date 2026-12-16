@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">
+  <ShortName>Dhurta Search</ShortName>
+  <Description>Privacy-first universal search engine. No tracking, no cookies, no data collection.</Description>
+  <InputEncoding>UTF-8</InputEncoding>
+  <Image width="48" height="48" type="image/png">https://search.dhurta.com/favicon-48.png</Image>
+  <Image width="16" height="16" type="image/x-icon">https://search.dhurta.com/favicon.ico</Image>
+  <Url type="text/html" method="get" template="https://search.dhurta.com/search?q={searchTerms}&amp;cat=all"/>
+  <Url type="application/opensearchdescription+xml" rel="self" template="https://search.dhurta.com/opensearch.xml"/>
+  <SearchForm>https://search.dhurta.com/</SearchForm>
+  <Tags>privacy search private secure no-tracking open-source</Tags>
+  <Contact>https://dhurta.org</Contact>
+  <LongName>Dhurta Search — Your Search. Your Device. Your Control.</LongName>
+  <Developer>Dhurta.Org</Developer>
+  <Attribution>Search results powered by open-source providers</Attribution>
+  <SyndicationRight>open</SyndicationRight>
+  <AdultContent>false</AdultContent>
+  <Language>en</Language>
+</OpenSearchDescription>

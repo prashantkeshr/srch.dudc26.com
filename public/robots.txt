@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /go
+Disallow: /go?
+
+Sitemap: https://search.dhurta.com/sitemap.xml
+
+# Privacy-first search engine — we respect crawlers as we respect users
+# No personal data is collected, stored, or transmitted

@@ -1,8 +1,16 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { getBookmarks, removeBookmark, clearBookmarks, type Bookmark } from '../cache/bookmarks';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 export function BookmarksPage() {
+  usePageMeta({
+    title: 'Bookmarks — Dhurta Search',
+    description: 'Your saved search results on Dhurta Search. All bookmarks stored locally on your device — never on any server.',
+    canonical: 'https://search.dhurta.com/bookmarks',
+    ogTitle: 'Bookmarks — Dhurta Search',
+    robots: 'noindex, nofollow',
+  });
   const [bookmarks, setBookmarks] = useState<Bookmark[]>([]);
   const [loading, setLoading] = useState(true);
 

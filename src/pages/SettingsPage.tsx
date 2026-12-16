@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTheme } from '../hooks/useTheme';
 import { useSettings } from '../hooks/useSettings';
+import { usePageMeta } from '../hooks/usePageMeta';
 import { useHomeSettings } from '../hooks/useHomeSettings';
 import { SEARCH_ENGINES } from '../data/searchEngines';
 import { SunIcon, MoonIcon } from '../components/common/Icons';
@@ -13,6 +14,12 @@ import { loadAISettings, saveAISettings, detectAvailableProviders, getOllamaAI }
 import type { AIProviderStatus } from '../ai';
 
 export function SettingsPage() {
+  usePageMeta({
+    title: 'Settings — Dhurta Search',
+    description: 'Customize your Dhurta Search experience. Privacy settings, theme, search engine preferences, AI mode configuration.',
+    canonical: 'https://search.dhurta.com/settings',
+    ogTitle: 'Settings — Dhurta Search',
+  });
   const { theme, setTheme } = useTheme();
   const { settings, update } = useSettings();
   const [cacheCleared, setCacheCleared] = useState(false);

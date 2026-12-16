@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
+import { usePageMeta } from '../hooks/usePageMeta';
 
 export function GoPage() {
+  usePageMeta({ title: 'Redirecting — Dhurta Search', robots: 'noindex, nofollow' });
   const [params] = useSearchParams();
   const url = params.get('url') ?? '';
   const title = params.get('title') ?? 'External Page';

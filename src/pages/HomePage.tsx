@@ -4,6 +4,7 @@ import { SearchBar } from '../components/search/SearchBar';
 import { MoonIcon, SunIcon, SettingsIcon, SearchIcon, XIcon } from '../components/common/Icons';
 import { useTheme } from '../hooks/useTheme';
 import { usePageTitle } from '../hooks/usePageTitle';
+import { usePageMeta } from '../hooks/usePageMeta';
 import { getHistory, removeHistoryEntry, type HistoryEntry } from '../cache/searchHistory';
 import { useHomeSettings } from '../hooks/useHomeSettings';
 import { getEngineById, getSearchUrl } from '../data/searchEngines';
@@ -35,6 +36,12 @@ export function HomePage() {
   const hasSensesBg = settings.sensesEnabled && settings.backgroundType === 'senses' && bgLoaded;
 
   usePageTitle();
+  usePageMeta({
+    title: 'Dhurta Search — Your Search. Your Device. Your Control.',
+    description: 'Privacy-first, AI-powered universal search engine. No tracking, no cookies, no data collection. Search web, images, videos, news privately — all on your device.',
+    canonical: 'https://search.dhurta.com/',
+    ogTitle: 'Dhurta Search — Privacy-First AI-Powered Universal Search Engine',
+  });
 
   const loadHistory = useCallback(() => {
     getHistory(8).then(setHistory).catch(() => {});
@@ -59,7 +66,7 @@ export function HomePage() {
   const selectedEngine = getEngineById(settings.selectedEngine);
 
   return (
-    <div className={`min-h-screen flex flex-col ${hasSensesBg ? 'bg-transparent' : 'bg-[var(--bg-primary)]'}`}>
+    <div className={`h-screen flex flex-col overflow-hidden ${hasSensesBg ? 'bg-transparent' : 'bg-[var(--bg-primary)]'}`}>
       {hasSensesBg && (
         <SensesBackground
           image={bgImage}
@@ -72,7 +79,7 @@ export function HomePage() {
         />
       )}
       {/* Top bar */}
-      <header className="relative z-20 flex items-center justify-between px-4 py-3">
+      <header className="relative z-20 flex items-center justify-between px-4 py-2">
         <AppDrawer
           shortcuts={settings.drawerShortcuts}
           onAdd={(sc) => addShortcut(sc, 'drawerShortcuts')}
@@ -100,8 +107,8 @@ export function HomePage() {
         Skip to main content
       </a>
 
-      <main id="main-content" className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 -mt-4">
-        <div className="w-full max-w-2xl text-center space-y-5" style={{ minHeight: '480px' }}>
+      <main id="main-content" className="relative z-10 flex-1 flex flex-col items-center justify-center px-4">
+        <div className="w-full max-w-2xl text-center space-y-3">
 
           {/* Swipeable App Grid */}
           {settings.showAppGrid && (
@@ -115,14 +122,14 @@ export function HomePage() {
           )}
 
           {/* Dhurta Logo & Brand */}
-          <div className="flex flex-col items-center justify-center gap-3">
+          <div className="flex flex-col items-center justify-center gap-1.5">
             <img
               src="/dhurta-icon.png"
               alt="Dhurta"
-              className="w-20 h-20 object-contain select-none dhurta-icon-glow"
+              className="w-14 h-14 object-contain select-none dhurta-icon-glow"
               draggable={false}
             />
-            <h1 className="text-4xl brand-text-animated font-brand select-none tracking-wide" style={{ animation: 'brand-shimmer 4s ease-in-out infinite, brand-float 6s ease-in-out infinite' }}>
+            <h1 className="text-3xl brand-text-animated font-brand select-none tracking-wide" style={{ animation: 'brand-shimmer 4s ease-in-out infinite, brand-float 6s ease-in-out infinite' }}>
               Dhurta Search
             </h1>
           </div>
@@ -133,7 +140,7 @@ export function HomePage() {
           )}
 
           {/* Main search bar */}
-          <div className="space-y-2.5 max-w-2xl mx-auto">
+          <div className="space-y-2 max-w-2xl mx-auto">
             <SearchBar onSearch={handleSearch} variant="hero" autoFocus />
 
             {/* Secondary engine search bar */}
@@ -209,7 +216,7 @@ export function HomePage() {
         </div>
       </main>
 
-      <footer className="relative z-10 py-5 text-center space-y-1">
+      <footer className="relative z-10 py-2 text-center space-y-0.5">
         <p className="text-[10px] text-[var(--text-tertiary)] font-modern tracking-wide">
           Privacy-first search powered by open-source providers
         </p>
