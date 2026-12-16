@@ -317,17 +317,17 @@ body {
   .senses-ken-burns { animation: none; transform: scale(1.02); }
 }
 
-/* Compact search bar — soft gradient border */
+/* Compact search bar — transparent border so gradient shows through */
 .search-compact-border {
   border: 1px solid color-mix(in srgb, var(--border-primary) 40%, transparent);
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  transition: border-color 0.4s ease, box-shadow 0.4s ease;
 }
 .search-compact-border:hover {
-  border-color: color-mix(in srgb, var(--border-primary) 70%, transparent);
+  border-color: transparent;
 }
 .search-compact-border-focus {
-  border-color: var(--color-blue-500);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-blue-500) 30%, transparent);
+  border-color: transparent;
+  box-shadow: none;
 }
 
 /* Ambient AI Aura — animated gradient glow border */
@@ -342,8 +342,8 @@ body {
 }
 
 @keyframes aura-pulse {
-  0%, 100% { opacity: 0.4; filter: blur(16px); }
-  50% { opacity: 0.6; filter: blur(20px); }
+  0%, 100% { opacity: 0.5; filter: blur(18px); }
+  50% { opacity: 0.8; filter: blur(24px); }
 }
 
 .search-aura-wrap {
@@ -356,7 +356,7 @@ body {
 .search-aura-wrap::after {
   content: "";
   position: absolute;
-  inset: -2px;
+  inset: -3px;
   border-radius: inherit;
   background: conic-gradient(
     from var(--aura-angle, 0deg),
@@ -364,12 +364,13 @@ body {
   );
   animation: aura-rotate 4s linear infinite;
   opacity: 0;
-  transition: opacity 0.5s ease;
+  transition: opacity 0.4s ease, filter 0.4s ease;
   z-index: -1;
 }
 
 .search-aura-wrap::after {
-  filter: blur(18px);
+  inset: -6px;
+  filter: blur(20px);
   opacity: 0;
   animation: aura-rotate 4s linear infinite, aura-pulse 3s ease-in-out infinite;
   z-index: -2;
@@ -383,42 +384,44 @@ body {
   box-shadow: none !important;
 }
 
-/* Idle — hidden, no glow */
+/* Idle — faint breathing glow always visible */
 .search-aura-wrap.aura-idle::before {
-  opacity: 0;
+  opacity: 0.15;
+  animation-duration: 8s;
 }
 .search-aura-wrap.aura-idle::after {
-  opacity: 0;
+  opacity: 0.08;
+  animation: aura-rotate 8s linear infinite, aura-pulse 5s ease-in-out infinite;
 }
 
 /* Hover — gradient appears on cursor hover */
 .search-aura-wrap.aura-idle:hover::before {
-  opacity: 0.35;
-  animation-duration: 5s;
+  opacity: 0.55;
+  animation-duration: 4s;
 }
 .search-aura-wrap.aura-idle:hover::after {
-  opacity: 0.15;
-  animation: aura-rotate 5s linear infinite, aura-pulse 3s ease-in-out infinite;
+  opacity: 0.3;
+  animation: aura-rotate 4s linear infinite, aura-pulse 3s ease-in-out infinite;
 }
 
-/* Focus / Typing — brighter, faster */
+/* Focus / Typing — bright, smooth, fast */
 .search-aura-wrap.aura-focus::before {
-  opacity: 0.6;
+  opacity: 0.85;
   animation-duration: 3s;
 }
 .search-aura-wrap.aura-focus::after {
-  opacity: 0.35;
+  opacity: 0.5;
   animation: aura-rotate 3s linear infinite, aura-pulse 2s ease-in-out infinite;
-  filter: blur(22px);
+  filter: blur(24px);
 }
 
 /* Processing — fast sweep */
 .search-aura-wrap.aura-processing::before {
-  opacity: 0.7;
+  opacity: 0.9;
   animation-duration: 1.5s;
 }
 .search-aura-wrap.aura-processing::after {
-  opacity: 0.4;
+  opacity: 0.55;
   animation: aura-rotate 1.5s linear infinite, aura-pulse 1s ease-in-out infinite;
-  filter: blur(26px);
+  filter: blur(28px);
 }
