@@ -8,16 +8,17 @@ export class NominatimProvider implements SearchProvider {
     enabled: true,
     baseUrl: 'https://nominatim.openstreetmap.org',
     timeout: 5000,
-    categories: ['all'],
+    categories: ['all', 'maps'],
   };
 
   private placeTerms = /\b(location|place|map|address|city|town|country|state|village|district|street|road|avenue|boulevard|coordinates|latitude|longitude|near|nearby|where\s+is|directions|route|distance|region|province|county|zip\s?code|postal|landmark|monument|park|museum|airport|station|harbor|port|island|mountain|river|lake|ocean|sea|continent|capital)\b/i;
 
   async search(params: ProviderSearchParams): Promise<ProviderSearchResponse> {
-    const { query, page, signal } = params;
-    if (page > 1 || !this.placeTerms.test(query)) return { results: [], hasMore: false };
+    const { query, page, signal, category } = params;
+    const isMaps = category === 'maps';
+    if (page > 1 || (!isMaps && !this.placeTerms.test(query))) return { results: [], hasMore: false };
 
-    const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=4&addressdetails=1`;
+    const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=${isMaps ? 8 : 4}&addressdetails=1`;
 
     try {
       const timeoutSignal = AbortSignal.timeout(this.config.timeout ?? 5000);
@@ -29,7 +30,7 @@ export class NominatimProvider implements SearchProvider {
       if (!res.ok) return { results: [], hasMore: false };
       const data = await res.json();
 
-      const results: SearchResult[] = (data as Array<Record<string, unknown>>).slice(0, 4).map((place, i): SearchResult => {
+      const results: SearchResult[] = (data as Array<Record<string, unknown>>).slice(0, isMaps ? 8 : 4).map((place, i): SearchResult => {
         const name = String(place.display_name ?? '');
         const type = String(place.type ?? '').replace(/_/g, ' ');
         const lat = place.lat ? Number(place.lat).toFixed(4) : '';
@@ -42,11 +43,12 @@ export class NominatimProvider implements SearchProvider {
           url: osmUrl,
           displayUrl: `openstreetmap.org · ${type}`,
           description: `${name}${lat && lon ? ` · ${lat}°N, ${lon}°E` : ''}`,
-          category: 'all',
+          category: isMaps ? 'maps' : 'all',
           source: 'nominatim',
           sourceName: 'OpenStreetMap',
           favicon: 'https://www.openstreetmap.org/favicon.ico',
-          relevanceScore: 0.55 - i * 0.03,
+          metadata: { lat: Number(place.lat), lon: Number(place.lon), kind: type },
+          relevanceScore: (isMaps ? 0.75 : 0.55) - i * 0.03,
           isLocal: false,
           isSponsored: false,
         };

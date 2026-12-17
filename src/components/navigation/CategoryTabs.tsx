@@ -1,7 +1,7 @@
 import type { SearchCategory } from '../../types/search';
 import {
   SearchIcon, SparklesIcon, ImageIcon, VideoIcon,
-  NewspaperIcon, ShoppingBagIcon, MoreHorizontalIcon,
+  NewspaperIcon, ShoppingBagIcon, MapPinIcon, MoreHorizontalIcon,
 } from '../common/Icons';
 import { type ReactNode } from 'react';
 
@@ -16,6 +16,7 @@ const tabs: Tab[] = [
   { id: 'images', label: 'Images', icon: <ImageIcon size={16} /> },
   { id: 'videos', label: 'Videos', icon: <VideoIcon size={16} /> },
   { id: 'news', label: 'News', icon: <NewspaperIcon size={16} /> },
+  { id: 'maps', label: 'Maps', icon: <MapPinIcon size={16} /> },
   { id: 'shopping', label: 'Shopping', icon: <ShoppingBagIcon size={16} /> },
   { id: 'ai', label: 'AI Mode', icon: <SparklesIcon size={16} /> },
   { id: 'more', label: 'More', icon: <MoreHorizontalIcon size={16} /> },

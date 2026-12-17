@@ -16,9 +16,10 @@ interface OrchestratorResult {
 
 const RESULTS_PER_PAGE: Record<string, number> = {
   all: 28,
-  images: 24,
-  videos: 12,
-  news: 20,
+  images: 36,
+  videos: 18,
+  news: 30,
+  maps: 20,
 };
 
 const MAX_WAIT = 5000;
@@ -62,7 +63,7 @@ export async function orchestrateSearch(
 
   const settled = await Promise.all([
     Promise.all(searchPromises.map((p) =>
-      Promise.race([p, new Promise<ProviderSearchResponse>((resolve) => setTimeout(() => resolve({ results: [], hasMore: false }), MAX_WAIT))])
+      Promise.race([p, new Promise<ProviderSearchResponse>((resolve) => setTimeout(() => resolve({ results: [], hasMore: false }), category === 'maps' ? 12000 : MAX_WAIT))])
     )),
     knowledgePromise,
   ]);
@@ -81,7 +82,8 @@ export async function orchestrateSearch(
   }
 
   const deduplicated = deduplicateResults(allResults);
-  const ranked = rankResults(deduplicated, query);
+  const rankedAll = rankResults(deduplicated, query);
+  const ranked = category === 'all' ? rankedAll : interleaveBySource(rankedAll);
 
   const displayed = ranked.slice(0, pageLimit);
   const hasMore = ranked.length > pageLimit || anyHasMore;
@@ -110,6 +112,22 @@ export async function orchestrateSearch(
   }
 
   return result;
+}
+
+// Media tabs: round-robin across sources (best result of each first) so one big
+// source cannot crowd out the rest. Rank order is preserved inside each source.
+function interleaveBySource(ranked: SearchResult[]): SearchResult[] {
+  const buckets = new Map<string, SearchResult[]>();
+  for (const r of ranked) {
+    const list = buckets.get(r.source);
+    if (list) list.push(r); else buckets.set(r.source, [r]);
+  }
+  const queues = Array.from(buckets.values());
+  const out: SearchResult[] = [];
+  for (let i = 0; out.length < ranked.length; i++) {
+    for (const q of queues) if (i < q.length) out.push(q[i]);
+  }
+  return out;
 }
 
 function deduplicateResults(results: SearchResult[]): SearchResult[] {

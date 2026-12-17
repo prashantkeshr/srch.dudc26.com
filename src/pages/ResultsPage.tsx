@@ -18,6 +18,7 @@ import { SearchStats } from '../components/results/SearchStats';
 import { SearchTips } from '../components/search/SearchTips';
 import { ExportResults } from '../components/results/ExportResults';
 import { LoadingState, ImageLoadingState, ErrorState } from '../components/results/LoadingState';
+import { MapResults } from '../components/results/MapResults';
 import { AIMode } from '../components/ai/AIMode';
 import { useSearch } from '../hooks/useSearch';
 import { useInfiniteScroll } from '../hooks/useInfiniteScroll';
@@ -28,7 +29,7 @@ import { useTheme } from '../hooks/useTheme';
 import { getInstantAnswer } from '../engines/instant/answers';
 import type { SearchCategory, SearchFilters, ImageResult, VideoResult, NewsResult } from '../types/search';
 
-const VALID_CATEGORIES = ['all', 'images', 'videos', 'news', 'shopping', 'ai', 'short_videos', 'more'] as const;
+const VALID_CATEGORIES = ['all', 'images', 'videos', 'news', 'shopping', 'ai', 'short_videos', 'maps', 'more'] as const;
 
 export function ResultsPage() {
   const [params, setParams] = useSearchParams();
@@ -163,6 +164,9 @@ export function ResultsPage() {
             ))}
           </div>
         );
+
+      case 'maps':
+        return <MapResults results={results} />;
 
       case 'ai':
         return (

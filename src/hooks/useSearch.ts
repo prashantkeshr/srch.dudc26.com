@@ -41,6 +41,16 @@ import { DailymotionProvider } from '../providers/dailymotion';
 import { PeerTubeProvider } from '../providers/peertube';
 import { VimeoProvider } from '../providers/vimeo';
 import { LBRYProvider } from '../providers/lbry';
+import { MarginaliaProvider } from '../providers/marginalia';
+import { OpenAlexProvider } from '../providers/openalex';
+import { PubMedProvider } from '../providers/pubmed';
+import { GutenbergProvider } from '../providers/gutenberg';
+import { NasaProvider } from '../providers/nasa';
+import { MetMuseumProvider } from '../providers/met';
+import { EuropeanaProvider } from '../providers/europeana';
+import { GdeltProvider } from '../providers/gdelt';
+import { PhotonProvider } from '../providers/photon';
+import { OverpassProvider } from '../providers/overpass';
 import { addHistoryEntry } from '../cache/searchHistory';
 import { getSettings } from './useSettings';
 
@@ -85,6 +95,16 @@ function initProviders() {
   providerRegistry.register(new PeerTubeProvider());
   providerRegistry.register(new VimeoProvider());
   providerRegistry.register(new LBRYProvider());
+  providerRegistry.register(new MarginaliaProvider());
+  providerRegistry.register(new OpenAlexProvider());
+  providerRegistry.register(new PubMedProvider());
+  providerRegistry.register(new GutenbergProvider());
+  providerRegistry.register(new NasaProvider());
+  providerRegistry.register(new MetMuseumProvider());
+  providerRegistry.register(new EuropeanaProvider());
+  providerRegistry.register(new GdeltProvider());
+  providerRegistry.register(new PhotonProvider());
+  providerRegistry.register(new OverpassProvider());
 }
 
 initProviders();
