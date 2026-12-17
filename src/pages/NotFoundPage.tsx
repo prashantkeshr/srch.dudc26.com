@@ -10,7 +10,7 @@ export function NotFoundPage() {
   });
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[var(--bg-primary)] px-4">
+    <div className="min-h-dvh flex items-center justify-center bg-[var(--bg-primary)] px-4">
       <div className="text-center max-w-md">
         <div className="w-20 h-20 mx-auto mb-6 rounded-2xl bg-gradient-to-br from-[var(--color-blue-600)] to-[var(--color-cyan-500)] flex items-center justify-center shadow-[var(--shadow-lg)]">
           <span className="text-white font-bold text-3xl">?</span>

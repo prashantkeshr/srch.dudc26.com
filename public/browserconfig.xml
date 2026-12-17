@@ -2,7 +2,7 @@
 <browserconfig>
   <msapplication>
     <tile>
-      <square150x150logo src="/dhurta-icon-192.png"/>
+      <square150x150logo src="/pwa-192.png"/>
       <TileColor>#060c1e</TileColor>
     </tile>
   </msapplication>

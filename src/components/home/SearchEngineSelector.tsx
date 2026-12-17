@@ -9,6 +9,7 @@ interface Props {
 
 export function SearchEngineSelector({ selectedId, onChange, size = 'md' }: Props) {
   const [open, setOpen] = useState(false);
+  const [placement, setPlacement] = useState({ up: false, maxH: 416 });
   const ref = useRef<HTMLDivElement>(null);
   const engine = getEngineById(selectedId);
 
@@ -17,8 +18,23 @@ export function SearchEngineSelector({ selectedId, onChange, size = 'md' }: Prop
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     };
     document.addEventListener('mousedown', handler);
-    return () => document.removeEventListener('mousedown', handler);
+    document.addEventListener('touchstart', handler as unknown as EventListener);
+    return () => {
+      document.removeEventListener('mousedown', handler);
+      document.removeEventListener('touchstart', handler as unknown as EventListener);
+    };
   }, []);
+
+  const toggleOpen = () => {
+    if (!open && ref.current) {
+      const r = ref.current.getBoundingClientRect();
+      const below = window.innerHeight - r.bottom - 88;
+      const above = r.top - 16;
+      const up = below < 280 && above > below;
+      setPlacement({ up, maxH: Math.max(160, Math.min(416, (up ? above : below) - 8)) });
+    }
+    setOpen(!open);
+  };
 
   const currentIndex = SEARCH_ENGINES.findIndex(e => e.id === selectedId);
 
@@ -45,7 +61,7 @@ export function SearchEngineSelector({ selectedId, onChange, size = 'md' }: Prop
 
       <button
         type="button"
-        onClick={() => setOpen(!open)}
+        onClick={toggleOpen}
         className={`${iconSize} rounded-lg flex items-center justify-center transition-all hover:scale-110`}
         style={{ backgroundColor: engine.bgColor }}
         title={`Search with ${engine.name} — click to change`}
@@ -69,15 +85,19 @@ export function SearchEngineSelector({ selectedId, onChange, size = 'md' }: Prop
       </button>
 
       {open && (
-        <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 py-2 w-52 rounded-xl border border-[var(--border-primary)] bg-[var(--bg-primary)] shadow-[var(--shadow-lg)] z-50 backdrop-blur-xl">
-          <p className="px-3 pb-1.5 text-[10px] font-medium text-[var(--text-tertiary)] uppercase tracking-wider">Search Engine</p>
-          {SEARCH_ENGINES.map((eng) => (
-            <EngineOption
-              key={eng.id}
-              engine={eng}
-              selected={eng.id === selectedId}
-              onSelect={() => { onChange(eng.id); setOpen(false); }}
-            />
+        <div style={{ maxHeight: placement.maxH }} className={`absolute ${placement.up ? 'bottom-full mb-2' : 'top-full mt-2'} left-0 py-2 w-56 max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-xl border border-[var(--border-primary)] bg-[var(--bg-primary)] shadow-[var(--shadow-lg)] z-50 backdrop-blur-xl`}>
+          {([['engines', 'Search Engines'], ['sites', 'Search a Site']] as const).map(([group, title]) => (
+            <div key={group}>
+              <p className="px-3 pt-1 pb-1.5 text-[10px] font-medium text-[var(--text-tertiary)] uppercase tracking-wider">{title}</p>
+              {SEARCH_ENGINES.filter((eng) => (eng.group ?? 'engines') === group).map((eng) => (
+                <EngineOption
+                  key={eng.id}
+                  engine={eng}
+                  selected={eng.id === selectedId}
+                  onSelect={() => { onChange(eng.id); setOpen(false); }}
+                />
+              ))}
+            </div>
           ))}
         </div>
       )}

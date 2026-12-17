@@ -186,7 +186,7 @@ export function ResultsPage() {
   const contentOffset = 'pl-0 sm:pl-[calc(2rem+1.5rem+1rem)]';
 
   return (
-    <div className="min-h-screen bg-[var(--bg-primary)]">
+    <div className="min-h-dvh bg-[var(--bg-primary)]">
       <a href="#search-results" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-[var(--color-blue-600)] focus:text-white focus:rounded-lg">
         Skip to results
       </a>

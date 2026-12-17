@@ -57,7 +57,7 @@ export function ImageSidePanel({ image, allImages, currentIndex, onClose, onSele
   const relatedImages = allImages.filter((_, i) => i !== currentIndex).slice(0, 12);
 
   return (
-    <div className="sticky top-20 h-[calc(100vh-6rem)] bg-[var(--bg-secondary)] rounded-2xl border border-[var(--border-primary)] overflow-hidden flex flex-col animate-in slide-in-from-right-5 duration-300">
+    <div className="sticky top-20 h-[calc(100dvh-6rem)] bg-[var(--bg-secondary)] rounded-2xl border border-[var(--border-primary)] overflow-hidden flex flex-col animate-in slide-in-from-right-5 duration-300">
       {/* Header bar */}
       <div className="flex items-center justify-between px-3.5 py-2 border-b border-[var(--border-primary)] shrink-0">
         <div className="flex items-center gap-1.5">
@@ -93,7 +93,7 @@ export function ImageSidePanel({ image, allImages, currentIndex, onClose, onSele
           <img
             src={image.imageUrl ?? image.thumbnailUrl}
             alt={image.title}
-            className={`w-full max-h-[40vh] object-contain transition-opacity duration-200 ${imageLoaded ? 'opacity-100' : 'opacity-0'}`}
+            className={`w-full max-h-[40dvh] object-contain transition-opacity duration-200 ${imageLoaded ? 'opacity-100' : 'opacity-0'}`}
             onLoad={handleImageLoad}
             onError={(e) => {
               (e.target as HTMLImageElement).src = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 75"><rect fill="%231e293b" width="100" height="75"/><text x="50" y="40" text-anchor="middle" fill="%2394a3b8" font-size="10">Image unavailable</text></svg>';

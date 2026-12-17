@@ -80,7 +80,7 @@ export function HomePage() {
         />
       )}
       {/* Top bar */}
-      <header className="relative z-20 flex items-center justify-between px-4 py-2 short:py-1">
+      <header className="relative z-20 flex items-center justify-between px-4 py-2 short:py-1 pt-[calc(0.5rem+env(safe-area-inset-top))]">
         <AppDrawer
           shortcuts={settings.drawerShortcuts}
           onAdd={(sc) => addShortcut(sc, 'drawerShortcuts')}
@@ -146,7 +146,7 @@ export function HomePage() {
             <SearchBar onSearch={handleSearch} variant="hero" autoFocus />
 
             {/* Secondary engine search bar */}
-            <div className="flex items-center gap-2 max-w-lg mx-auto px-3 py-2 rounded-full border border-[var(--border-primary)] bg-[var(--surface-search)] hover:border-[var(--border-secondary)] transition-all opacity-80 hover:opacity-100">
+            <div className="flex items-center gap-2 max-w-lg mx-auto px-3 py-2 rounded-full border border-[var(--border-primary)] bg-[var(--surface-search)] hover:border-[var(--border-secondary)] transition-all relative z-30">
               <SearchEngineSelector
                 selectedId={settings.selectedEngine}
                 onChange={(id) => update('selectedEngine', id)}

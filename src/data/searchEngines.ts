@@ -7,7 +7,19 @@ export interface SearchEngine {
   icon: string;
   color: string;
   bgColor: string;
+  group?: 'engines' | 'sites';
 }
+
+
+const badge = (color: string, label: string) =>
+  `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="${color}"/><text x="12" y="16.2" text-anchor="middle" font-size="${label.length > 1 ? 9 : 12}" font-weight="700" fill="white" font-family="Inter,Arial,sans-serif">${label}</text></svg>`;
+
+const make = (
+  id: string, name: string, shortName: string, url: string, color: string, label: string,
+  group: 'engines' | 'sites', suggestUrl?: string,
+): SearchEngine => ({
+  id, name, shortName, url, suggestUrl, icon: badge(color, label), color, bgColor: `${color}20`, group,
+});
 
 export const SEARCH_ENGINES: SearchEngine[] = [
   {
@@ -84,6 +96,26 @@ export const SEARCH_ENGINES: SearchEngine[] = [
     color: '#6001D2',
     bgColor: '#6001D220',
   },
+  make('yandex', 'Yandex', 'Ya', 'https://yandex.com/search/?text=%s', '#FC3F1D', 'Y', 'engines'),
+  make('mojeek', 'Mojeek', 'MJ', 'https://www.mojeek.com/search?q=%s', '#4A9D2F', 'M', 'engines'),
+  make('swisscows', 'Swisscows', 'SC', 'https://swisscows.com/en/web?query=%s', '#D4202C', 'S', 'engines'),
+  make('baidu', 'Baidu', 'BD', 'https://www.baidu.com/s?wd=%s', '#2932E1', 'B', 'engines'),
+  make('perplexity', 'Perplexity', 'PX', 'https://www.perplexity.ai/search?q=%s', '#20808D', 'P', 'engines'),
+  make('youtube', 'YouTube', 'YT', 'https://www.youtube.com/results?search_query=%s', '#FF0000', 'YT', 'sites'),
+  make('wikipedia', 'Wikipedia', 'W', 'https://en.wikipedia.org/w/index.php?search=%s', '#636466', 'W', 'sites'),
+  make('github', 'GitHub', 'GH', 'https://github.com/search?q=%s', '#8B949E', 'GH', 'sites'),
+  make('stackoverflow', 'Stack Overflow', 'SO', 'https://stackoverflow.com/search?q=%s', '#F48024', 'SO', 'sites'),
+  make('reddit', 'Reddit', 'R', 'https://www.reddit.com/search/?q=%s', '#FF4500', 'R', 'sites'),
+  make('x', 'X (Twitter)', 'X', 'https://x.com/search?q=%s', '#71767B', 'X', 'sites'),
+  make('amazon', 'Amazon', 'AZ', 'https://www.amazon.com/s?k=%s', '#FF9900', 'A', 'sites'),
+  make('maps', 'Google Maps', 'Maps', 'https://www.google.com/maps/search/%s', '#34A853', 'M', 'sites'),
+  make('scholar', 'Google Scholar', 'GS', 'https://scholar.google.com/scholar?q=%s', '#4285F4', 'GS', 'sites'),
+  make('wolfram', 'Wolfram Alpha', 'WA', 'https://www.wolframalpha.com/input?i=%s', '#F96932', 'W', 'sites'),
+  make('archive', 'Internet Archive', 'IA', 'https://archive.org/search?query=%s', '#5C6BC0', 'IA', 'sites'),
+  make('imdb', 'IMDb', 'IMDb', 'https://www.imdb.com/find/?q=%s', '#C9A100', 'IM', 'sites'),
+  make('pinterest', 'Pinterest', 'Pin', 'https://www.pinterest.com/search/pins/?q=%s', '#E60023', 'P', 'sites'),
+  make('npm', 'npm', 'npm', 'https://www.npmjs.com/search?q=%s', '#CB3837', 'n', 'sites'),
+  make('spotify', 'Spotify', 'Sp', 'https://open.spotify.com/search/%s', '#1DB954', 'S', 'sites'),
 ];
 
 export function getEngineById(id: string): SearchEngine {

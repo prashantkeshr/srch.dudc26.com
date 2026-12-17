@@ -43,8 +43,8 @@ export function BookmarksPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-primary)]">
-      <header className="sticky top-0 z-40 bg-[var(--bg-primary)] border-b border-[var(--border-primary)]">
+    <div className="min-h-dvh bg-[var(--bg-primary)]">
+      <header className="sticky top-0 z-40 bg-[var(--bg-primary)] border-b border-[var(--border-primary)] pt-[env(safe-area-inset-top)]">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Link

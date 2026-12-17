@@ -26,7 +26,7 @@ export function GoPage() {
 
   if (!url) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[var(--bg-primary)]">
+      <div className="min-h-dvh flex items-center justify-center bg-[var(--bg-primary)]">
         <div className="text-center space-y-4 px-6">
           <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-[var(--color-blue-600)] to-[var(--color-cyan-500)] flex items-center justify-center">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round">
@@ -47,7 +47,7 @@ export function GoPage() {
   try { hostname = new URL(url).hostname; } catch { hostname = url; }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[var(--bg-primary)]">
+    <div className="min-h-dvh flex items-center justify-center bg-[var(--bg-primary)]">
       <div className="max-w-md w-full mx-6 rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-secondary)] overflow-hidden shadow-[var(--shadow-lg)]">
         {/* Header */}
         <div className="px-6 py-5 bg-gradient-to-r from-[var(--color-blue-600)] to-[var(--color-cyan-500)]">

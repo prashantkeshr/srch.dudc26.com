@@ -33,7 +33,7 @@ export function ImageLightbox({ image, onClose, onPrev, onNext }: ImageLightboxP
       onClick={onClose}
     >
       <div
-        className="relative max-w-[90vw] max-h-[90vh] flex flex-col"
+        className="relative max-w-[90vw] max-h-[90dvh] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="absolute -top-12 right-0 flex items-center gap-2">
@@ -75,7 +75,7 @@ export function ImageLightbox({ image, onClose, onPrev, onNext }: ImageLightboxP
         <img
           src={image.imageUrl ?? image.thumbnailUrl}
           alt={image.title}
-          className="max-w-full max-h-[75vh] object-contain rounded-xl"
+          className="max-w-full max-h-[75dvh] object-contain rounded-xl"
         />
 
         <div className="mt-3 px-1">

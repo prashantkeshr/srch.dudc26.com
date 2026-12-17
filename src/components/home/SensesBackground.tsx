@@ -89,7 +89,7 @@ export function SensesBackground({ image, loaded, dim, blur, credit, onNext, vid
           className="fixed inset-0 z-[1] pointer-events-none flex items-center justify-center"
         >
           <div
-            className="w-full max-w-3xl h-[80vh] rounded-3xl"
+            className="w-full max-w-3xl h-[80dvh] rounded-3xl"
             style={{
               background: `radial-gradient(ellipse at center, rgba(0,0,0,${Math.min(dim / 100 + 0.15, 0.7)}) 0%, transparent 70%)`,
             }}

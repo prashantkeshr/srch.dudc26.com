@@ -18,7 +18,7 @@ export function Header({ query, category, suggestions = [], onSearch, onCategory
   const { isDark, toggleTheme } = useTheme();
 
   return (
-    <header className="sticky top-0 z-40 bg-[var(--bg-primary)] border-b border-[var(--border-primary)]">
+    <header className="sticky top-0 z-40 bg-[var(--bg-primary)] border-b border-[var(--border-primary)] pt-[env(safe-area-inset-top)]">
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6">
         <div className="flex items-center gap-3 sm:gap-5 py-2.5">
           <Link to="/" className="shrink-0 flex items-center gap-2 group" aria-label="Dhurta Search home">
