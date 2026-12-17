@@ -19,7 +19,7 @@ type TabId = 'general' | 'search' | 'background' | 'privacy' | 'ai' | 'about';
 interface Tab {
   id: TabId;
   label: string;
-  icon: JSX.Element;
+  icon: React.ReactNode;
 }
 
 const TABS: Tab[] = [
@@ -227,7 +227,7 @@ export function SettingsPage() {
    ═══════════════════════════════════════════════════════════════ */
 function GeneralTab({ theme, setTheme, homeSettings, updateHome, resetHome, onResetTour, tourReset }: {
   theme: string; setTheme: (t: 'light' | 'dark' | 'system') => void;
-  homeSettings: any; updateHome: (k: string, v: any) => void; resetHome: () => void;
+  homeSettings: any; updateHome: (...args: any[]) => void; resetHome: () => void;
   onResetTour: () => void; tourReset: boolean;
 }) {
   return (
@@ -323,8 +323,8 @@ function GeneralTab({ theme, setTheme, homeSettings, updateHome, resetHome, onRe
    TAB: Search
    ═══════════════════════════════════════════════════════════════ */
 function SearchTab({ settings, update, homeSettings, updateHome }: {
-  settings: any; update: (k: string, v: any) => void;
-  homeSettings: any; updateHome: (k: string, v: any) => void;
+  settings: any; update: (...args: any[]) => void;
+  homeSettings: any; updateHome: (...args: any[]) => void;
 }) {
   return (
     <div className="space-y-6">
@@ -421,7 +421,7 @@ function SearchTab({ settings, update, homeSettings, updateHome }: {
    TAB: Background (Senses)
    ═══════════════════════════════════════════════════════════════ */
 function BackgroundTab({ homeSettings, updateHome }: {
-  homeSettings: any; updateHome: (k: string, v: any) => void;
+  homeSettings: any; updateHome: (...args: any[]) => void;
 }) {
   return (
     <div className="space-y-6">
@@ -540,7 +540,7 @@ function BackgroundTab({ homeSettings, updateHome }: {
    TAB: Privacy & Data
    ═══════════════════════════════════════════════════════════════ */
 function PrivacyTab({ settings, update, cacheCleared, historyCleared, onClearCache, onClearHistory }: {
-  settings: any; update: (k: string, v: any) => void;
+  settings: any; update: (...args: any[]) => void;
   cacheCleared: boolean; historyCleared: boolean;
   onClearCache: () => void; onClearHistory: () => void;
 }) {
@@ -589,10 +589,10 @@ function PrivacyTab({ settings, update, cacheCleared, historyCleared, onClearCac
    TAB: AI & API
    ═══════════════════════════════════════════════════════════════ */
 function AITab({ aiSettings, updateAI, browserAIStatus, ollamaAIStatus, ollamaModels, settings, update, showApiKey, setShowApiKey }: {
-  aiSettings: any; updateAI: (k: string, v: any) => void;
+  aiSettings: any; updateAI: (...args: any[]) => void;
   browserAIStatus: AIProviderStatus | null; ollamaAIStatus: AIProviderStatus | null;
   ollamaModels: string[];
-  settings: any; update: (k: string, v: any) => void;
+  settings: any; update: (...args: any[]) => void;
   showApiKey: boolean; setShowApiKey: (v: boolean) => void;
 }) {
   return (
