@@ -13,7 +13,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <BrowserRouter>
-        <div className="pb-16 sm:pb-0">
+        <div className="pb-[calc(4rem+env(safe-area-inset-bottom))] sm:pb-0">
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/search" element={<ResultsPage />} />

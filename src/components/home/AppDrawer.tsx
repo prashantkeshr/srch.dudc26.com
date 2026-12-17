@@ -103,7 +103,7 @@ export function AppDrawer({ shortcuts, onAdd, onRemove }: Props) {
                 </div>
                 <button
                   onClick={(e) => { e.preventDefault(); e.stopPropagation(); onRemove(sc.id); }}
-                  className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-[var(--bg-tertiary)] transition-all text-[var(--text-tertiary)]"
+                  className="reveal-on-hover p-1 rounded hover:bg-[var(--bg-tertiary)] transition-all text-[var(--text-tertiary)]"
                   title="Remove"
                 >
                   <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">

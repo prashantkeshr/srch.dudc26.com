@@ -203,9 +203,9 @@ export function ResultsPage() {
         <div className={contentOffset}>
           <div className="flex gap-6">
             <div className={`flex-1 min-w-0 transition-all duration-300 ${validCat === 'images' && lightboxIndex !== null ? 'md:mr-0' : ''}`}>
-              <div className="flex items-center justify-between gap-3 mb-1">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 mb-1">
                 <SearchMeta totalResults={totalResults} searchTime={searchTime} fromCache={fromCache} />
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 shrink-0">
                   {!isLoading && results.length > 0 && <ExportResults results={results} query={q} />}
                   <SearchTips onSearch={handleSearch} />
                 </div>

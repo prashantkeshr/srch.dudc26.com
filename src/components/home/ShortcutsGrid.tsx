@@ -59,7 +59,7 @@ export function ShortcutsGrid({ shortcuts, onAdd, onRemove, maxShortcuts = 8, st
 
   return (
     <div className="w-full max-w-lg mx-auto">
-      <div className="grid grid-cols-5 gap-3">
+      <div className="grid grid-cols-5 gap-3 short:gap-2">
         {shortcuts.slice(0, maxShortcuts).map(sc => (
           <a
             key={sc.id}
@@ -71,7 +71,7 @@ export function ShortcutsGrid({ shortcuts, onAdd, onRemove, maxShortcuts = 8, st
             {editMode && (
               <button
                 onClick={(e) => { e.preventDefault(); e.stopPropagation(); onRemove(sc.id); }}
-                className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-500 text-white flex items-center justify-center text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-500 text-white flex items-center justify-center text-xs font-bold reveal-on-hover transition-opacity z-10"
               >x</button>
             )}
             <div className="w-12 h-12 rounded-2xl bg-[var(--bg-tertiary)]/40 backdrop-blur-sm flex items-center justify-center overflow-hidden shadow-sm">

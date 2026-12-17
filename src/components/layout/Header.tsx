@@ -33,7 +33,7 @@ export function Header({ query, category, suggestions = [], onSearch, onCategory
             </span>
           </Link>
 
-          <div className="flex-1 max-w-[692px]">
+          <div className="flex-1 min-w-0 max-w-[692px]">
             <SearchBar
               initialQuery={query}
               onSearch={onSearch}
@@ -42,8 +42,8 @@ export function Header({ query, category, suggestions = [], onSearch, onCategory
             />
           </div>
 
-          <div className="flex items-center gap-0.5">
-            <EcosystemGrid />
+          <div className="shrink-0 flex items-center gap-0.5">
+            <div className="hidden sm:block"><EcosystemGrid /></div>
             <button
               onClick={toggleTheme}
               className="p-2 rounded-full text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-all"
@@ -54,7 +54,7 @@ export function Header({ query, category, suggestions = [], onSearch, onCategory
             </button>
             <Link
               to="/settings"
-              className="p-2 rounded-full text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-all"
+              className="hidden sm:block p-2 rounded-full text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-all"
               aria-label="Settings"
             >
               <SettingsIcon size={18} />

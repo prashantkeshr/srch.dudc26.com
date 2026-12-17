@@ -131,7 +131,7 @@ export function SearchBar({ initialQuery = '', onSearch, suggestions: externalSu
               aria-controls="search-suggestions"
               aria-activedescendant={selectedIndex >= 0 ? `suggestion-${selectedIndex}` : undefined}
               className={`
-                flex-1 bg-transparent outline-none text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus-visible:outline-none
+                flex-1 min-w-0 bg-transparent outline-none text-[var(--text-primary)] placeholder-[var(--text-tertiary)] focus-visible:outline-none
                 ${isHero ? 'text-base' : 'text-sm'}
               `}
               style={{ outline: 'none' }}

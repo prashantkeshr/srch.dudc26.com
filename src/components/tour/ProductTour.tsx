@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useLayoutEffect, useRef } from 'react';
 
 const TOUR_KEY = 'dhurta-tour-completed';
 
@@ -70,6 +70,8 @@ export function ProductTour() {
   const [step, setStep] = useState(0);
   const [highlight, setHighlight] = useState<DOMRect | null>(null);
   const [animating, setAnimating] = useState(false);
+  const [cardPos, setCardPos] = useState<{ left: number; top: number; width: number } | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (localStorage.getItem(TOUR_KEY)) return;
@@ -83,7 +85,6 @@ export function ProductTour() {
     const el = document.querySelector(target);
     if (el) {
       setHighlight(el.getBoundingClientRect());
-      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     } else {
       setHighlight(null);
     }
@@ -91,10 +92,34 @@ export function ProductTour() {
 
   useEffect(() => {
     if (!active) return;
+    const target = STEPS[step]?.target;
+    if (target) document.querySelector(target)?.scrollIntoView({ block: 'nearest' });
     updateHighlight();
     window.addEventListener('resize', updateHighlight);
-    return () => window.removeEventListener('resize', updateHighlight);
+    window.addEventListener('scroll', updateHighlight, true);
+    return () => {
+      window.removeEventListener('resize', updateHighlight);
+      window.removeEventListener('scroll', updateHighlight, true);
+    };
   }, [active, step, updateHighlight]);
+
+  useLayoutEffect(() => {
+    if (!active || !highlight || !cardRef.current) { setCardPos(null); return; }
+    const margin = 12;
+    const gap = 28;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const width = Math.min(448, vw - margin * 2);
+    const height = cardRef.current.offsetHeight;
+    const left = Math.min(Math.max(margin, highlight.left + highlight.width / 2 - width / 2), vw - width - margin);
+    const below = highlight.bottom + gap;
+    const above = highlight.top - gap - height;
+    let top: number;
+    if (below + height <= vh - margin) top = below;
+    else if (above >= margin) top = above;
+    else top = Math.max(margin, vh - height - margin);
+    setCardPos({ left, top, width });
+  }, [active, highlight, step]);
 
   const goNext = () => {
     if (step >= STEPS.length - 1) { finish(); return; }
@@ -162,26 +187,14 @@ export function ProductTour() {
 
       {/* Card */}
       <div
+        ref={cardRef}
         className={`
-          absolute z-10 w-[90vw] max-w-md
-          ${!highlight ? 'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2' : ''}
-          transition-all duration-300 ease-out
-          ${animating ? 'opacity-0 scale-95' : 'opacity-100 scale-100'}
+          absolute z-10 max-h-[calc(100dvh-24px)] overflow-y-auto rounded-2xl
+          ${!highlight ? 'top-1/2 left-1/2 w-[calc(100vw-24px)] max-w-md -translate-x-1/2 -translate-y-1/2' : ''}
+          transition-opacity duration-300 ease-out
+          ${animating ? 'opacity-0' : 'opacity-100'}
         `}
-        style={highlight ? (() => {
-          const cardH = 280;
-          const spaceBelow = window.innerHeight - (highlight.bottom + pad + 16);
-          const showAbove = spaceBelow < cardH && highlight.top > cardH + pad + 16;
-          return {
-            left: Math.min(
-              Math.max(16, highlight.left + highlight.width / 2 - 200),
-              window.innerWidth - 416
-            ),
-            ...(showAbove
-              ? { top: highlight.top - pad - 16 - cardH }
-              : { top: Math.min(highlight.bottom + pad + 16, window.innerHeight - cardH - 16) }),
-          };
-        })() : undefined}
+        style={highlight ? (cardPos ?? { left: 12, top: 12, width: Math.min(448, window.innerWidth - 24), visibility: 'hidden' as const }) : undefined}
       >
         <div className="rounded-2xl bg-[var(--bg-primary)] border border-[var(--border-primary)] shadow-2xl overflow-hidden">
           {/* Progress bar */}
@@ -192,9 +205,9 @@ export function ProductTour() {
             />
           </div>
 
-          <div className="p-6">
+          <div className="p-5 sm:p-6">
             {/* Icon */}
-            <div className="text-4xl mb-3">{currentStep.icon}</div>
+            <div className="text-3xl sm:text-4xl mb-3">{currentStep.icon}</div>
 
             {/* Content */}
             <h3 className="text-lg font-semibold text-[var(--text-primary)] mb-2">
@@ -223,12 +236,12 @@ export function ProductTour() {
             </div>
 
             {/* Actions */}
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <div className="flex gap-2">
                 {!isFirst && (
                   <button
                     onClick={goPrev}
-                    className="px-4 py-2 rounded-xl text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-all"
+                    className="px-3 sm:px-4 py-2.5 rounded-xl text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-secondary)] transition-all"
                   >
                     Back
                   </button>

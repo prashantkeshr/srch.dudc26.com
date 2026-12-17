@@ -99,7 +99,7 @@ export function SensesBackground({ image, loaded, dim, blur, credit, onNext, vid
 
       {/* Credit chip — bottom left */}
       {credit && (
-        <div className="fixed bottom-4 left-4 z-50 flex items-center gap-2">
+        <div className="fixed bottom-[calc(4rem+0.75rem+env(safe-area-inset-bottom))] sm:bottom-4 left-3 sm:left-4 z-40 flex items-center gap-2">
           <a
             href={credit.url}
             target="_blank"

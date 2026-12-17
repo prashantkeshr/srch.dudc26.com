@@ -33,7 +33,7 @@ export function ClockGreeting({ format = '12h', showGreeting = true, userName = 
     <div className="text-center select-none space-y-1">
       <div className="flex items-center justify-center">
         <div className="inline-flex items-baseline gap-1 px-4 py-1 rounded-2xl" style={{ background: 'rgba(255,255,255,0.03)' }}>
-          <span className="text-5xl tracking-tight text-[var(--text-primary)] tabular-nums font-brand" style={{ fontVariantNumeric: 'tabular-nums' }}>
+          <span className="text-5xl short:text-4xl tracking-tight text-[var(--text-primary)] tabular-nums font-brand" style={{ fontVariantNumeric: 'tabular-nums' }}>
             {h}
           </span>
           <span
@@ -46,7 +46,7 @@ export function ClockGreeting({ format = '12h', showGreeting = true, userName = 
           >
             :
           </span>
-          <span className="text-5xl tracking-tight text-[var(--text-primary)] tabular-nums font-brand" style={{ fontVariantNumeric: 'tabular-nums' }}>
+          <span className="text-5xl short:text-4xl tracking-tight text-[var(--text-primary)] tabular-nums font-brand" style={{ fontVariantNumeric: 'tabular-nums' }}>
             {m}
           </span>
           {ampm && (

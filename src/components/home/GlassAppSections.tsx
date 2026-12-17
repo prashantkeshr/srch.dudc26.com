@@ -64,7 +64,7 @@ export function AppShortcutGrid({ shortcuts, align, perPage, onAdd, onRemove }: 
 
   return (
     <div className={`w-full flex ${alignClass}`}>
-      <div className="glass-app-section p-4 pb-3 w-full max-w-md">
+      <div className="glass-app-section p-3 pb-2.5 sm:p-4 sm:pb-3 short:p-2.5 short:pb-2 w-full max-w-md">
         <div
           ref={containerRef}
           className="overflow-hidden touch-pan-y select-none"
@@ -74,7 +74,7 @@ export function AppShortcutGrid({ shortcuts, align, perPage, onAdd, onRemove }: 
           onPointerCancel={handlePointerUp}
         >
           <div
-            className="grid grid-cols-4 gap-2.5"
+            className="grid grid-cols-4 gap-1 sm:gap-2.5"
             style={{
               transform: isDragging ? `translateX(${dragOffset}px)` : 'translateX(0)',
               transition: isDragging ? 'none' : 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
@@ -94,7 +94,7 @@ export function AppShortcutGrid({ shortcuts, align, perPage, onAdd, onRemove }: 
               onClick={() => setShowAddModal(true)}
               className="flex flex-col items-center gap-1.5 p-2 rounded-2xl transition-all group"
             >
-              <div className="w-14 h-14 rounded-2xl bg-[var(--bg-tertiary)]/40 backdrop-blur-sm flex items-center justify-center shadow-sm group-hover:shadow-md transition-all group-hover:bg-[var(--bg-secondary)]/50">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 short:w-11 short:h-11 rounded-2xl bg-[var(--bg-tertiary)]/40 backdrop-blur-sm flex items-center justify-center shadow-sm group-hover:shadow-md transition-all group-hover:bg-[var(--bg-secondary)]/50">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-[var(--text-secondary)] group-hover:text-[var(--color-blue-500)] transition-colors">
                   <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
                 </svg>
@@ -106,7 +106,7 @@ export function AppShortcutGrid({ shortcuts, align, perPage, onAdd, onRemove }: 
               onClick={() => setEditMode(!editMode)}
               className="flex flex-col items-center gap-1.5 p-2 rounded-2xl transition-all group"
             >
-              <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shadow-sm transition-all backdrop-blur-sm ${
+              <div className={`w-12 h-12 sm:w-14 sm:h-14 short:w-11 short:h-11 rounded-2xl flex items-center justify-center shadow-sm transition-all backdrop-blur-sm ${
                 editMode
                   ? 'bg-[var(--color-blue-500)]/20 shadow-md'
                   : 'bg-[var(--bg-tertiary)]/40 group-hover:shadow-md group-hover:bg-[var(--bg-secondary)]/50'
@@ -175,7 +175,7 @@ function AppGridItem({ shortcut, editMode, onRemove }: { shortcut: Shortcut; edi
           &times;
         </button>
       )}
-      <div className="w-14 h-14 rounded-2xl bg-[var(--bg-tertiary)]/40 backdrop-blur-sm flex items-center justify-center overflow-hidden shadow-sm group-hover:shadow-md transition-shadow">
+      <div className="w-12 h-12 sm:w-14 sm:h-14 short:w-11 short:h-11 rounded-2xl bg-[var(--bg-tertiary)]/40 backdrop-blur-sm flex items-center justify-center overflow-hidden shadow-sm group-hover:shadow-md transition-shadow">
         {iconFailed ? (
           <img src={DHURTA_ICON} alt="" className="w-9 h-9 object-contain" />
         ) : (

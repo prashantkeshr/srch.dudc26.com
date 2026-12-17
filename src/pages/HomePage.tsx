@@ -67,7 +67,7 @@ export function HomePage() {
   const selectedEngine = getEngineById(settings.selectedEngine);
 
   return (
-    <div className={`h-screen flex flex-col overflow-hidden ${hasSensesBg ? 'bg-transparent' : 'bg-[var(--bg-primary)]'}`}>
+    <div className={`min-h-[calc(100dvh-4rem-env(safe-area-inset-bottom))] sm:min-h-dvh flex flex-col ${hasSensesBg ? 'bg-transparent' : 'bg-[var(--bg-primary)]'}`}>
       {hasSensesBg && (
         <SensesBackground
           image={bgImage}
@@ -80,7 +80,7 @@ export function HomePage() {
         />
       )}
       {/* Top bar */}
-      <header className="relative z-20 flex items-center justify-between px-4 py-2">
+      <header className="relative z-20 flex items-center justify-between px-4 py-2 short:py-1">
         <AppDrawer
           shortcuts={settings.drawerShortcuts}
           onAdd={(sc) => addShortcut(sc, 'drawerShortcuts')}
@@ -109,8 +109,8 @@ export function HomePage() {
         Skip to main content
       </a>
 
-      <main id="main-content" className="relative z-10 flex-1 flex flex-col items-center justify-center px-4">
-        <div className="w-full max-w-2xl text-center space-y-3">
+      <main id="main-content" className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-2 short:py-1">
+        <div className="w-full max-w-2xl text-center space-y-3 short:space-y-2">
 
           {/* Swipeable App Grid */}
           {settings.showAppGrid && (
@@ -128,10 +128,10 @@ export function HomePage() {
             <img
               src="/dhurta-icon.png"
               alt="Dhurta"
-              className="w-14 h-14 object-contain select-none dhurta-icon-glow"
+              className="w-14 h-14 short:w-10 short:h-10 object-contain select-none dhurta-icon-glow"
               draggable={false}
             />
-            <h1 className="text-3xl brand-text-animated font-brand select-none tracking-wide" style={{ animation: 'brand-shimmer 4s ease-in-out infinite, brand-float 6s ease-in-out infinite' }}>
+            <h1 className="text-3xl short:text-2xl brand-text-animated font-brand select-none tracking-wide" style={{ animation: 'brand-shimmer 4s ease-in-out infinite, brand-float 6s ease-in-out infinite' }}>
               Dhurta Search
             </h1>
           </div>
@@ -206,7 +206,7 @@ export function HomePage() {
                     <span className="flex-1 truncate">{h.query}</span>
                     <span
                       onClick={(e) => handleRemoveHistory(h.query, e)}
-                      className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-[var(--bg-tertiary)] transition-all text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
+                      className="reveal-on-hover p-1 rounded hover:bg-[var(--bg-tertiary)] transition-all text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
                     >
                       <XIcon size={12} />
                     </span>
@@ -219,7 +219,7 @@ export function HomePage() {
       </main>
 
       <ProductTour />
-      <footer className="relative z-10 py-2 text-center space-y-0.5">
+      <footer className="relative z-10 py-2 short:py-1 text-center space-y-0.5 short:space-y-0 short:flex short:items-center short:justify-center short:gap-2">
         <p className="text-[10px] text-[var(--text-tertiary)] font-modern tracking-wide">
           Privacy-first search powered by open-source providers
         </p>

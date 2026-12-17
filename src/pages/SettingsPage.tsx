@@ -190,7 +190,7 @@ export function SettingsPage() {
               `}
             >
               <span className={activeTab === tab.id ? 'text-[var(--color-blue-600)]' : ''}>{tab.icon}</span>
-              <span className="hidden sm:inline">{tab.label}</span>
+              <span className={activeTab === tab.id ? 'inline' : 'hidden sm:inline'}>{tab.label}</span>
             </button>
           ))}
         </div>

@@ -117,7 +117,7 @@ export function BookmarksPage() {
                     </span>
                     <button
                       onClick={() => handleRemove(bm.id)}
-                      className="p-1.5 rounded-full text-[var(--text-tertiary)] hover:text-red-500 hover:bg-[var(--bg-secondary)] transition-colors opacity-0 group-hover:opacity-100 shrink-0"
+                      className="p-1.5 rounded-full text-[var(--text-tertiary)] hover:text-red-500 hover:bg-[var(--bg-secondary)] transition-colors reveal-on-hover shrink-0"
                       title="Remove bookmark"
                     >
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">

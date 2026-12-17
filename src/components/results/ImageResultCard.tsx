@@ -52,7 +52,7 @@ export function ImageResultCard({ result, onClick, selected }: ImageResultCardPr
             <p className="mt-0.5 text-[11px] text-[var(--text-tertiary)] truncate">{result.creator}</p>
           )}
         </div>
-        <div className="opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+        <div className="reveal-on-hover transition-opacity shrink-0">
           <SharePopup url={result.url ?? result.imageUrl ?? ''} title={result.title} description={result.description} />
         </div>
       </div>
