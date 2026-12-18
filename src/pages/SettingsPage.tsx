@@ -8,6 +8,7 @@ import { SEARCH_ENGINES } from '../data/searchEngines';
 import { SunIcon, MoonIcon } from '../components/common/Icons';
 import { clearCache } from '../cache/searchCache';
 import { clearHistory } from '../cache/searchHistory';
+import { clearClickSignals } from '../engines/ranking/signals';
 import { clearBackgroundCache } from '../cache/backgroundCache';
 import { SENSES_TOPICS } from '../hooks/useSensesBackground';
 import { loadAISettings, saveAISettings, detectAvailableProviders, getOllamaAI } from '../ai';
@@ -566,6 +567,14 @@ function PrivacyTab({ settings, update, cacheCleared, historyCleared, onClearCac
       <SectionTitle title="History & Cache" />
       <div className="rounded-xl border border-[var(--border-primary)] bg-[var(--bg-primary)] divide-y divide-[var(--border-primary)]">
         <div className="p-4"><SettingRow title="Save search history" description="Show recent searches on the home page"><Toggle checked={settings.searchHistory} onChange={() => update('searchHistory', !settings.searchHistory)} /></SettingRow></div>
+        <div className="p-4"><SettingRow title="Personalize ranking on this device" description="Boost sites you open often. Stored only in this browser, never sent anywhere"><Toggle checked={settings.personalizeRanking} onChange={() => update('personalizeRanking', !settings.personalizeRanking)} /></SettingRow></div>
+        <div className="p-4">
+          <SettingRow title="Reset learned preferences" description="Forget which sites you have opened">
+            <button onClick={() => { clearClickSignals(); }} className="px-4 py-1.5 rounded-lg text-sm font-medium border border-[var(--border-primary)] text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] transition-colors">
+              Reset
+            </button>
+          </SettingRow>
+        </div>
         <div className="p-4">
           <SettingRow title="Clear search history" description="Remove all saved searches from your device">
             <button onClick={onClearHistory} className="px-4 py-1.5 rounded-lg text-sm font-medium border border-[var(--border-primary)] text-[var(--text-secondary)] hover:bg-[var(--bg-secondary)] transition-colors">

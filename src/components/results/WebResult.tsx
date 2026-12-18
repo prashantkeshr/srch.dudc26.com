@@ -4,6 +4,7 @@ import { BookmarkButton } from './BookmarkButton';
 import { SharePopup } from './SharePopup';
 import { getSettings } from '../../hooks/useSettings';
 import { highlightTerms } from '../../utils/highlight';
+import { recordClick } from '../../engines/ranking/signals';
 
 interface WebResultProps {
   result: SearchResult;
@@ -64,6 +65,8 @@ export function WebResult({ result, query, focused }: WebResultProps) {
         target={linkTarget}
         rel="noopener noreferrer"
         className="block"
+        onClick={() => recordClick(result.url)}
+        onAuxClick={() => recordClick(result.url)}
       >
         <h3 className="text-xl font-normal leading-snug text-[var(--link-color)] hover:underline decoration-1 underline-offset-2 line-clamp-2">
           {query ? highlightTerms(result.title, query) : result.title}

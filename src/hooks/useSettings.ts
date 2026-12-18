@@ -8,6 +8,7 @@ export interface AppSettings {
   language: string;
   region: string;
   youtubeApiKey: string;
+  personalizeRanking: boolean;
 }
 
 const STORAGE_KEY = 'dhurta-search-settings';
@@ -20,6 +21,7 @@ const defaults: AppSettings = {
   language: 'en',
   region: 'all',
   youtubeApiKey: '',
+  personalizeRanking: true,
 };
 
 function load(): AppSettings {

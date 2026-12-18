@@ -3,6 +3,7 @@ import type { SearchCategory, SearchFilters, SearchResult, KnowledgeResult } fro
 import type { ProviderSearchResponse } from '../../providers/base/types';
 import { WikimediaProvider } from '../../providers/wikimedia';
 import { getCached, setCache } from '../../cache/searchCache';
+import { SOURCE_TRUST, loadClicks, clickBoost } from '../ranking/signals';
 
 interface OrchestratorResult {
   results: SearchResult[];
@@ -132,14 +133,20 @@ function interleaveBySource(ranked: SearchResult[]): SearchResult[] {
 
 function deduplicateResults(results: SearchResult[]): SearchResult[] {
   const seen = new Map<string, SearchResult>();
+  const sources = new Map<string, Set<string>>();
   for (const r of results) {
     const key = r.url ? normalizeUrl(r.url) : r.title.toLowerCase();
+    (sources.get(key) ?? sources.set(key, new Set()).get(key)!).add(r.source);
     const existing = seen.get(key);
     if (!existing || (r.relevanceScore ?? 0) > (existing.relevanceScore ?? 0)) {
       seen.set(key, r);
     }
   }
-  return Array.from(seen.values());
+  // Agreement: the same page surfaced by several independent sources is a strong signal.
+  return Array.from(seen.entries()).map(([key, r]) => {
+    const agreement = sources.get(key)?.size ?? 1;
+    return agreement > 1 ? { ...r, metadata: { ...r.metadata, agreement } } : r;
+  });
 }
 
 function normalizeUrl(url: string): string {
@@ -154,6 +161,7 @@ function normalizeUrl(url: string): string {
 function rankResults(results: SearchResult[], query: string): SearchResult[] {
   const queryLower = query.toLowerCase();
   const queryTerms = queryLower.split(/\s+/).filter(Boolean);
+  const clicks = loadClicks();
 
   return results
     .map((r) => {
@@ -187,6 +195,12 @@ function rankResults(results: SearchResult[], query: string): SearchResult[] {
         else if (daysSince < 7) score += 0.05;
         else if (daysSince < 30) score += 0.02;
       }
+
+      // Source trust, cross-source agreement, and the user's own on-device click history
+      score += SOURCE_TRUST[r.source] ?? 0;
+      const agreement = Number((r.metadata as { agreement?: number } | undefined)?.agreement ?? 1);
+      if (agreement > 1) score += Math.min(0.15, (agreement - 1) * 0.07);
+      score += clickBoost(clicks, r.url);
 
       // Authoritative domain boost
       if (r.url) {

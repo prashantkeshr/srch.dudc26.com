@@ -19,6 +19,8 @@ import { SearchTips } from '../components/search/SearchTips';
 import { ExportResults } from '../components/results/ExportResults';
 import { LoadingState, ImageLoadingState, ErrorState } from '../components/results/LoadingState';
 import { MapResults } from '../components/results/MapResults';
+import { ImageStrip, VideoRow } from '../components/results/MediaStrips';
+import { useMediaPreview } from '../hooks/useMediaPreview';
 import { AIMode } from '../components/ai/AIMode';
 import { useSearch } from '../hooks/useSearch';
 import { useInfiniteScroll } from '../hooks/useInfiniteScroll';
@@ -45,6 +47,7 @@ export function ResultsPage() {
   useInfiniteScroll(() => {}, false);
   const { toggleTheme } = useTheme();
   const [focusedResult, setFocusedResult] = useState(-1);
+  const media = useMediaPreview(q, validCat === 'all');
 
   usePageTitle(q, validCat);
   usePageMeta({
@@ -178,12 +181,21 @@ export function ResultsPage() {
           </div>
         );
 
-      default:
+      default: {
+        const showMedia = validCat === 'all';
+        const imageAt = Math.min(4, results.length);
+        const videoAt = Math.min(9, results.length);
+        const row = (r: typeof results[number], i: number) => <WebResult key={r.id} result={r} query={q} focused={i === focusedResult} />;
         return (
           <div className="max-w-[652px]">
-            {results.map((r, i) => <WebResult key={r.id} result={r} query={q} focused={i === focusedResult} />)}
+            {results.slice(0, imageAt).map((r, i) => row(r, i))}
+            {showMedia && <ImageStrip images={media.images} query={q} onSeeAll={() => handleCategoryChange('images')} />}
+            {results.slice(imageAt, videoAt).map((r, i) => row(r, imageAt + i))}
+            {showMedia && <VideoRow videos={media.videos} query={q} onSeeAll={() => handleCategoryChange('videos')} />}
+            {results.slice(videoAt).map((r, i) => row(r, videoAt + i))}
           </div>
         );
+      }
     }
   };
 

@@ -1,6 +1,7 @@
 import type { NewsResult } from '../../types/search';
 import { BookmarkButton } from './BookmarkButton';
 import { SharePopup } from './SharePopup';
+import { recordClick } from '../../engines/ranking/signals';
 
 interface NewsResultCardProps {
   result: NewsResult;
@@ -24,6 +25,8 @@ export function NewsResultCard({ result }: NewsResultCardProps) {
       href={result.url}
       target="_blank"
       rel="noopener noreferrer"
+      onClick={() => recordClick(result.url)}
+      onAuxClick={() => recordClick(result.url)}
       className="group flex gap-5 py-5 border-b border-[var(--border-primary)] last:border-0"
     >
       <div className="flex-1 min-w-0">

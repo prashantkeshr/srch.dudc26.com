@@ -1,6 +1,7 @@
 import type { VideoResult } from '../../types/search';
 import { BookmarkButton } from './BookmarkButton';
 import { SharePopup } from './SharePopup';
+import { recordClick } from '../../engines/ranking/signals';
 
 interface VideoResultCardProps {
   result: VideoResult;
@@ -37,6 +38,8 @@ export function VideoResultCard({ result }: VideoResultCardProps) {
       href={result.url}
       target="_blank"
       rel="noopener noreferrer"
+      onClick={() => recordClick(result.url)}
+      onAuxClick={() => recordClick(result.url)}
       className="group flex flex-col sm:flex-row gap-3 sm:gap-5"
     >
       <div className="relative shrink-0 w-full sm:w-[280px] aspect-video rounded-xl overflow-hidden bg-[var(--bg-secondary)]">
