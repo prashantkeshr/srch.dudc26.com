@@ -1,4 +1,4 @@
-import type { SearchResult, KnowledgeResult, SearchCategory } from '../types/search';
+import type { SearchResult, KnowledgeResult, SearchCategory, SearchFilters } from '../types/search';
 
 interface CacheEntry {
   results: SearchResult[];
@@ -15,8 +15,16 @@ const DB_VERSION = 4;
 const STORE_NAME = 'search-cache';
 const TTL_MS = 30 * 60 * 1000; // 30 minutes
 
-function buildKey(query: string, category: SearchCategory, page: number): string {
-  return `${query.toLowerCase().trim()}::${category}::${page}`;
+function filterSignature(filters?: SearchFilters): string {
+  if (!filters) return '';
+  const entries = Object.entries(filters)
+    .filter(([, v]) => v !== undefined && v !== null && v !== '')
+    .sort(([a], [b]) => a.localeCompare(b));
+  return entries.length ? JSON.stringify(entries) : '';
+}
+
+function buildKey(query: string, category: SearchCategory, page: number, filters?: SearchFilters): string {
+  return `${query.toLowerCase().trim()}::${category}::${page}::${filterSignature(filters)}`;
 }
 
 function openDB(): Promise<IDBDatabase> {
@@ -44,10 +52,10 @@ function openDB(): Promise<IDBDatabase> {
   });
 }
 
-export async function getCached(query: string, category: SearchCategory, page: number): Promise<CacheEntry | null> {
+export async function getCached(query: string, category: SearchCategory, page: number, filters?: SearchFilters): Promise<CacheEntry | null> {
   try {
     const db = await openDB();
-    const key = buildKey(query, category, page);
+    const key = buildKey(query, category, page, filters);
     return new Promise((resolve) => {
       const tx = db.transaction(STORE_NAME, 'readonly');
       const store = tx.objectStore(STORE_NAME);
@@ -71,11 +79,12 @@ export async function setCache(
   query: string,
   category: SearchCategory,
   page: number,
-  data: Omit<CacheEntry, 'timestamp'>
+  data: Omit<CacheEntry, 'timestamp'>,
+  filters?: SearchFilters
 ): Promise<void> {
   try {
     const db = await openDB();
-    const key = buildKey(query, category, page);
+    const key = buildKey(query, category, page, filters);
     const entry: CacheEntry = { ...data, timestamp: Date.now() };
     const tx = db.transaction(STORE_NAME, 'readwrite');
     tx.objectStore(STORE_NAME).put(entry, key);

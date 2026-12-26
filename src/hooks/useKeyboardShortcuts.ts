@@ -23,7 +23,8 @@ export function useKeyboardShortcuts(actions: ShortcutActions) {
     if (e.key === 'Escape') {
       if (isInput) {
         (e.target as HTMLElement).blur();
-      } else {
+      } else if (!document.querySelector('[data-overlay], [role="dialog"], [aria-modal="true"]')) {
+        // Only leave the page when nothing (lightbox, side panel, share popup, tour) is open to close first.
         actions.onGoHome?.();
       }
       return;

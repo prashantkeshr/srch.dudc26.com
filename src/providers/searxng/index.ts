@@ -3,69 +3,25 @@ import type { SearchResult } from '../../types/search';
 
 const PROXY_URL = 'https://dhurta-search-proxy.blackscont00.workers.dev';
 
-const DIRECT_INSTANCES = [
-  'https://search.sapti.me',
-  'https://searxng.site',
-  'https://search.bus-hit.me',
-  'https://search.ononoki.org',
-  'https://priv.au',
-  'https://searx.be',
-  'https://search.mdosch.de',
-  'https://searx.work',
-  'https://search.hbubli.cc',
-  'https://searx.tiekoetter.com',
-  'https://search.rhscz.eu',
-  'https://searx.ox2.fr',
-];
-
-let proxyAvailable: boolean | null = null;
-let lastProxyCheck = 0;
-const PROXY_CHECK_INTERVAL = 5 * 60 * 1000;
-
-async function fetchViaProxy(path: string, signal?: AbortSignal): Promise<Response> {
-  const url = `${PROXY_URL}${path}`;
-  const res = await fetch(url, {
-    signal: signal ?? AbortSignal.timeout(6000),
-    headers: { Accept: 'application/json' },
-  });
-  if (!res.ok) throw new Error(`Proxy ${res.status}`);
-  return res;
-}
-
-async function fetchDirect(path: string, signal?: AbortSignal): Promise<Response> {
-  const raceSignal = signal ?? AbortSignal.timeout(5000);
-  return Promise.any(
-    DIRECT_INSTANCES.map(async (instance) => {
-      const res = await fetch(`${instance}${path}`, {
-        signal: raceSignal,
-        headers: { Accept: 'application/json' },
-      });
-      if (!res.ok) throw new Error(`${instance} ${res.status}`);
-      return res;
-    })
-  );
-}
+let proxyDownUntil = 0;
+const PROXY_RETRY_MS = 2 * 60 * 1000;
 
 async function fetchWithFallback(path: string, signal?: AbortSignal): Promise<Response> {
-  if (proxyAvailable === null || (Date.now() - lastProxyCheck > PROXY_CHECK_INTERVAL)) {
-    try {
-      const res = await fetchViaProxy(path, signal);
-      proxyAvailable = true;
-      lastProxyCheck = Date.now();
-      return res;
-    } catch {
-      proxyAvailable = false;
-      lastProxyCheck = Date.now();
-    }
-  } else if (proxyAvailable) {
-    try {
-      return await fetchViaProxy(path, signal);
-    } catch {
-      proxyAvailable = false;
-    }
+  // Public SearXNG instances block browser requests (CORS) and would leak the query to
+  // many third parties, so everything goes through the single proxy.
+  if (Date.now() < proxyDownUntil) throw new Error('SearXNG proxy unavailable');
+  const timeout = AbortSignal.timeout(6000);
+  try {
+    const res = await fetch(`${PROXY_URL}${path}`, {
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) throw new Error(`Proxy ${res.status}`);
+    return res;
+  } catch (err) {
+    if (!signal?.aborted) proxyDownUntil = Date.now() + PROXY_RETRY_MS;
+    throw err;
   }
-
-  return fetchDirect(path, signal);
 }
 
 export class SearXNGProvider implements SearchProvider {

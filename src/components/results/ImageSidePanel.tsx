@@ -57,7 +57,7 @@ export function ImageSidePanel({ image, allImages, currentIndex, onClose, onSele
   const relatedImages = allImages.filter((_, i) => i !== currentIndex).slice(0, 12);
 
   return (
-    <div className="sticky top-20 h-[calc(100dvh-6rem)] bg-[var(--bg-secondary)] rounded-2xl border border-[var(--border-primary)] overflow-hidden flex flex-col animate-in slide-in-from-right-5 duration-300">
+    <div data-overlay className="sticky top-20 h-[calc(100dvh-6rem)] bg-[var(--bg-secondary)] rounded-2xl border border-[var(--border-primary)] overflow-hidden flex flex-col animate-in slide-in-from-right-5 duration-300">
       {/* Header bar */}
       <div className="flex items-center justify-between px-3.5 py-2 border-b border-[var(--border-primary)] shrink-0">
         <div className="flex items-center gap-1.5">

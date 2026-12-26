@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Header } from '../components/layout/Header';
 import { WebResult } from '../components/results/WebResult';
@@ -18,7 +18,7 @@ import { SearchStats } from '../components/results/SearchStats';
 import { SearchTips } from '../components/search/SearchTips';
 import { ExportResults } from '../components/results/ExportResults';
 import { LoadingState, ImageLoadingState, ErrorState } from '../components/results/LoadingState';
-import { MapResults } from '../components/results/MapResults';
+const MapResults = lazy(() => import('../components/results/MapResults').then((m) => ({ default: m.MapResults })));
 import { ImageStrip, VideoRow } from '../components/results/MediaStrips';
 import { useMediaPreview } from '../hooks/useMediaPreview';
 import { AIMode } from '../components/ai/AIMode';
@@ -169,7 +169,11 @@ export function ResultsPage() {
         );
 
       case 'maps':
-        return <MapResults results={results} />;
+        return (
+          <Suspense fallback={<LoadingState />}>
+            <MapResults results={results} />
+          </Suspense>
+        );
 
       case 'ai':
         return (

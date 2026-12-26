@@ -118,7 +118,7 @@ export function SharePopup({ url, title, description, className = '' }: SharePop
       </button>
 
       {open && (
-        <div className={`absolute right-0 z-50 w-[320px] rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-primary)] shadow-[var(--shadow-lg)] overflow-hidden animate-in fade-in duration-150 ${openUp ? 'bottom-full mb-2 slide-in-from-bottom-2' : 'top-full mt-2 slide-in-from-top-2'}`}>
+        <div data-overlay className={`absolute right-0 z-50 w-[320px] rounded-2xl border border-[var(--border-primary)] bg-[var(--bg-primary)] shadow-[var(--shadow-lg)] overflow-hidden animate-in fade-in duration-150 ${openUp ? 'bottom-full mb-2 slide-in-from-bottom-2' : 'top-full mt-2 slide-in-from-top-2'}`}>
           <div className="px-4 pt-3 pb-2 flex items-center justify-between">
             <p className="text-xs font-semibold text-[var(--text-primary)] uppercase tracking-wider">Share via Dhurta</p>
             <span className="text-[9px] text-[var(--text-tertiary)] bg-[var(--bg-secondary)] px-2 py-0.5 rounded-full">search.dhurta.com</span>

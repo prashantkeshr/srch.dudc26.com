@@ -32,7 +32,7 @@ export async function orchestrateSearch(
   page: number,
   signal?: AbortSignal
 ): Promise<OrchestratorResult> {
-  const cached = await getCached(query, category, page);
+  const cached = await getCached(query, category, page, filters);
   if (cached) {
     return { ...cached, fromCache: true };
   }
@@ -101,7 +101,8 @@ export async function orchestrateSearch(
     hasMore,
   };
 
-  if (displayed.length > 0) {
+  // A cancelled search only has whatever the fastest providers returned: never cache that.
+  if (displayed.length > 0 && !signal?.aborted) {
     setCache(query, category, page, {
       results: displayed,
       knowledgePanel: knowledgePanel ?? undefined,
@@ -109,7 +110,7 @@ export async function orchestrateSearch(
       searchTime,
       suggestions: uniqueSuggestions,
       hasMore,
-    });
+    }, filters);
   }
 
   return result;

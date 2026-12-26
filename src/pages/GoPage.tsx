@@ -5,7 +5,14 @@ import { usePageMeta } from '../hooks/usePageMeta';
 export function GoPage() {
   usePageMeta({ title: 'Redirecting — Dhurta Search', robots: 'noindex, nofollow' });
   const [params] = useSearchParams();
-  const url = params.get('url') ?? '';
+  const rawUrl = params.get('url') ?? '';
+  // Only plain web links may be followed. Anything else (javascript:, data:, etc.) is rejected.
+  const url = (() => {
+    try {
+      const u = new URL(rawUrl);
+      return u.protocol === 'http:' || u.protocol === 'https:' ? u.toString() : '';
+    } catch { return ''; }
+  })();
   const title = params.get('title') ?? 'External Page';
   const [countdown, setCountdown] = useState(3);
 
@@ -34,7 +41,7 @@ export function GoPage() {
             </svg>
           </div>
           <h1 className="text-xl font-semibold text-[var(--text-primary)]">Invalid Link</h1>
-          <p className="text-sm text-[var(--text-secondary)]">This redirect link is missing a destination URL.</p>
+          <p className="text-sm text-[var(--text-secondary)]">This redirect link is missing a valid web address (http or https).</p>
           <Link to="/" className="inline-block mt-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-[var(--color-blue-600)] to-[var(--color-cyan-500)] text-white text-sm font-medium hover:opacity-90 transition-opacity">
             Go to Dhurta Search
           </Link>
