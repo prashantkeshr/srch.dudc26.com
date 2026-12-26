@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { getFaviconUrl, type Shortcut } from '../../hooks/useHomeSettings';
+import { getFaviconUrl, safeIcon, type Shortcut } from '../../hooks/useHomeSettings';
 
 interface Props {
   shortcuts: Shortcut[];
@@ -115,7 +115,7 @@ export function ShortcutsGrid({ shortcuts, onAdd, onRemove, maxShortcuts = 8, st
 
 function ShortcutIcon({ shortcut, size }: { shortcut: Shortcut; size: number }) {
   const [failed, setFailed] = useState(false);
-  const faviconUrl = shortcut.icon || getFaviconUrl(shortcut.url, size * 2);
+  const faviconUrl = safeIcon(shortcut.icon) || getFaviconUrl(shortcut.url, size * 2);
   const letter = shortcut.name.charAt(0).toUpperCase();
 
   if (failed || !faviconUrl) {

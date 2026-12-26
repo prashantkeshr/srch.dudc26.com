@@ -39,8 +39,8 @@ const DHURTA_ICON = '/dhurta-icon.png';
 
 function appFavicon(url: string, size = 64): string {
   try {
-    const { hostname } = new URL(url);
-    return `https://www.google.com/s2/favicons?domain=${hostname}&sz=${size}`;
+    const { hostname, protocol } = new URL(url);
+    return `${protocol}//${hostname}/favicon.ico`;
   } catch {
     return DHURTA_ICON;
   }
@@ -123,8 +123,8 @@ function save(s: HomeSettings) {
 
 export function getFaviconUrl(url: string, size = 64): string {
   try {
-    const { hostname } = new URL(url);
-    return `https://www.google.com/s2/favicons?domain=${hostname}&sz=${size}`;
+    const { hostname, protocol } = new URL(url);
+    return `${protocol}//${hostname}/favicon.ico`;
   } catch {
     return '';
   }
@@ -195,4 +195,9 @@ export function useHomeSettings() {
   return useMemo(() => ({
     settings, update, addShortcut, removeShortcut, updateShortcut, reset,
   }), [settings, update, addShortcut, removeShortcut, updateShortcut, reset]);
+}
+
+/** Ignore icons saved earlier from a third-party favicon service. */
+export function safeIcon(icon?: string): string | undefined {
+  return icon && !icon.includes('google.com/s2/favicons') ? icon : undefined;
 }

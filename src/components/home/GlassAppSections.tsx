@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback, useEffect } from 'react';
-import { getFaviconUrl, type Shortcut } from '../../hooks/useHomeSettings';
+import { getFaviconUrl, safeIcon, type Shortcut } from '../../hooks/useHomeSettings';
 
 interface Props {
   shortcuts: Shortcut[];
@@ -157,7 +157,7 @@ export function AppShortcutGrid({ shortcuts, align, perPage, onAdd, onRemove }: 
 
 function AppGridItem({ shortcut, editMode, onRemove }: { shortcut: Shortcut; editMode: boolean; onRemove: () => void }) {
   const [iconFailed, setIconFailed] = useState(false);
-  const faviconUrl = shortcut.icon || getFaviconUrl(shortcut.url, 64);
+  const faviconUrl = safeIcon(shortcut.icon) || getFaviconUrl(shortcut.url, 64);
 
   return (
     <a

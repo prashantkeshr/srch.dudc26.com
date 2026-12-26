@@ -34,7 +34,6 @@ export class CurrentsProvider implements SearchProvider {
         category: 'news',
         source: 'currents',
         sourceName: String(a.author ?? 'Currents'),
-        favicon: `https://www.google.com/s2/favicons?domain=${a.url ? new URL(String(a.url)).hostname : 'news.com'}&sz=32`,
         thumbnailUrl: a.image && String(a.image) !== 'None' ? String(a.image) : undefined,
         publishedAt: a.published ? String(a.published) : undefined,
         relevanceScore: 0.6 - i * 0.03,

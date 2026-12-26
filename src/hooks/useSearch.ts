@@ -152,7 +152,19 @@ export function useSearch() {
       if (page === 1 && appSettings.searchHistory) {
         addHistoryEntry(query, category).catch(() => {});
       }
-      const result = await orchestrateSearch(query, category, mergedFilters, page, controller.signal);
+      const result = await orchestrateSearch(query, category, mergedFilters, page, controller.signal, (partial) => {
+        if (controller.signal.aborted) return;
+        setState((prev) => ({
+          ...prev,
+          results: partial.results,
+          knowledgePanel: partial.knowledgePanel ?? prev.knowledgePanel,
+          totalResults: partial.totalResults,
+          searchTime: partial.searchTime,
+          fromCache: false,
+          suggestions: partial.suggestions,
+          hasMore: partial.hasMore,
+        }));
+      });
 
       if (controller.signal.aborted) return;
 

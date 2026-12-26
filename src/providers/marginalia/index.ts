@@ -1,6 +1,6 @@
 import type { SearchProvider, ProviderSearchParams, ProviderSearchResponse, ProviderConfig } from '../base/types';
 import type { SearchResult } from '../../types/search';
-import { getJson, faviconFor, hostOf, stripHtml } from '../base/http';
+import { getJson, hostOf, stripHtml } from '../base/http';
 
 export class MarginaliaProvider implements SearchProvider {
   config: ProviderConfig = {
@@ -27,7 +27,6 @@ export class MarginaliaProvider implements SearchProvider {
         category: 'all',
         source: 'marginalia',
         sourceName: 'Marginalia',
-        favicon: faviconFor(host),
         relevanceScore: 0.52 - i * 0.02,
         isLocal: false,
         isSponsored: false,

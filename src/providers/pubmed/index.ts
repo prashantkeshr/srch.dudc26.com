@@ -34,7 +34,6 @@ export class PubMedProvider implements SearchProvider {
         category: 'all',
         source: 'pubmed',
         sourceName: 'PubMed',
-        favicon: 'https://www.google.com/s2/favicons?domain=pubmed.ncbi.nlm.nih.gov&sz=32',
         publishedAt: d.sortpubdate ? String(d.sortpubdate).slice(0, 10).replace(/\//g, '-') : undefined,
         relevanceScore: 0.6 - i * 0.02,
         qualityScore: 0.7,

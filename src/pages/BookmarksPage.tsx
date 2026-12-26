@@ -99,14 +99,7 @@ export function BookmarksPage() {
                 <div key={bm.id} className="group pb-7">
                   <div className="flex items-center gap-3 mb-2">
                     <div className="w-7 h-7 rounded-full bg-[var(--bg-secondary)] flex items-center justify-center shrink-0 overflow-hidden">
-                      <img
-                        src={`https://www.google.com/s2/favicons?domain=${domain}&sz=32`}
-                        alt=""
-                        width={18}
-                        height={18}
-                        className="rounded-sm"
-                        onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
-                      />
+                      <span className="text-[11px] font-semibold text-[var(--text-secondary)] leading-none">{(domain || '?').charAt(0).toUpperCase()}</span>
                     </div>
                     <div className="min-w-0 flex-1">
                       <span className="text-sm text-[var(--text-primary)] font-medium line-clamp-1">{domain}</span>

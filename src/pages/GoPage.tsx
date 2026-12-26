@@ -75,14 +75,6 @@ export function GoPage() {
           </div>
 
           <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-[var(--bg-tertiary)] border border-[var(--border-primary)]">
-            <img
-              src={`https://www.google.com/s2/favicons?sz=32&domain=${hostname}`}
-              alt=""
-              width={16}
-              height={16}
-              className="rounded"
-              onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
-            />
             <p className="text-xs text-[var(--text-secondary)] truncate flex-1">{hostname}</p>
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" strokeWidth="2" strokeLinecap="round">
               <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" /><polyline points="15 3 21 3 21 9" /><line x1="10" x2="21" y1="14" y2="3" />

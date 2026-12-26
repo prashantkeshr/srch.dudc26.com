@@ -42,7 +42,6 @@ export class WikinewsProvider implements SearchProvider {
           source: 'wikinews',
           sourceName: 'Wikinews',
           publishedAt: item.timestamp ? String(item.timestamp) : undefined,
-          favicon: 'https://www.google.com/s2/favicons?domain=en.wikinews.org&sz=32',
           isLocal: false,
           isSponsored: false,
           relevanceScore: 0.8 - i * 0.03,

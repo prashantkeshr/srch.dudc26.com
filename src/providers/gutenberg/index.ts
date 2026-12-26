@@ -27,7 +27,6 @@ export class GutenbergProvider implements SearchProvider {
       category: 'all',
       source: 'gutenberg',
       sourceName: 'Project Gutenberg',
-      favicon: 'https://www.google.com/s2/favicons?domain=gutenberg.org&sz=32',
       thumbnailUrl: b.formats?.['image/jpeg'],
       relevanceScore: 0.58 - i * 0.02,
       qualityScore: Math.min(1, Math.log10(1 + (b.download_count ?? 0)) / 5),

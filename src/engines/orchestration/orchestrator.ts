@@ -5,7 +5,7 @@ import { WikimediaProvider } from '../../providers/wikimedia';
 import { getCached, setCache } from '../../cache/searchCache';
 import { SOURCE_TRUST, loadClicks, clickBoost } from '../ranking/signals';
 
-interface OrchestratorResult {
+export interface OrchestratorResult {
   results: SearchResult[];
   knowledgePanel?: KnowledgeResult;
   totalResults: number;
@@ -30,7 +30,8 @@ export async function orchestrateSearch(
   category: SearchCategory,
   filters: SearchFilters,
   page: number,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  onProgress?: (partial: OrchestratorResult) => void
 ): Promise<OrchestratorResult> {
   const cached = await getCached(query, category, page, filters);
   if (cached) {
@@ -46,71 +47,86 @@ export async function orchestrateSearch(
 
   const pageLimit = RESULTS_PER_PAGE[category] ?? 28;
   const perProvider = Math.max(3, Math.ceil(pageLimit / Math.max(providers.length, 1)));
+  const maxWait = category === 'maps' ? 12000 : MAX_WAIT;
 
-  const searchPromises = providers.map((p) =>
-    p.search({ query, category, filters, page, pageSize: perProvider, signal }).catch((): ProviderSearchResponse => ({
-      results: [],
-      hasMore: false,
-    }))
-  );
+  const responses: ProviderSearchResponse[] = [];
+  let knowledgePanel: KnowledgeResult | null = null;
 
-  let knowledgePromise: Promise<KnowledgeResult | null> = Promise.resolve(null);
+  const assemble = (): OrchestratorResult => {
+    const allResults: SearchResult[] = [];
+    const allSuggestions: string[] = [];
+    let totalResults = 0;
+    let anyHasMore = false;
+    for (const res of responses) {
+      allResults.push(...res.results);
+      totalResults += res.totalResults ?? res.results.length;
+      if (res.hasMore) anyHasMore = true;
+      if (res.suggestions) allSuggestions.push(...res.suggestions);
+    }
+    const rankedAll = rankResults(deduplicateResults(allResults), query);
+    const ranked = category === 'all' ? rankedAll : interleaveBySource(rankedAll);
+    return {
+      results: ranked.slice(0, pageLimit),
+      knowledgePanel: knowledgePanel ?? undefined,
+      totalResults: Math.max(totalResults, ranked.length),
+      searchTime: Math.round(performance.now() - start),
+      suggestions: [...new Set(allSuggestions)].slice(0, 8),
+      hasMore: ranked.length > pageLimit || anyHasMore,
+    };
+  };
+
+  // Progressive rendering (first page only): re-rank and emit as each source answers,
+  // at most every 200 ms, so the first results show up long before the slowest source.
+  let lastEmit = 0;
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const emit = () => {
+    timer = null;
+    lastEmit = performance.now();
+    if (!onProgress || signal?.aborted) return;
+    const partial = assemble();
+    if (partial.results.length > 0) onProgress(partial);
+  };
+  const scheduleEmit = () => {
+    if (!onProgress || page !== 1 || timer) return;
+    const wait = Math.max(0, 200 - (performance.now() - lastEmit));
+    timer = setTimeout(emit, wait);
+  };
+
+  const tasks = providers.map((p) => {
+    const run = p
+      .search({ query, category, filters, page, pageSize: perProvider, signal })
+      .catch((): ProviderSearchResponse => ({ results: [], hasMore: false }));
+    const timeout = new Promise<ProviderSearchResponse>((resolve) =>
+      setTimeout(() => resolve({ results: [], hasMore: false }), maxWait)
+    );
+    return Promise.race([run, timeout]).then((res) => {
+      responses.push(res);
+      scheduleEmit();
+    });
+  });
+
   if (category === 'all' && page === 1) {
     const wikiProvider = providerRegistry.get('wikimedia');
     if (wikiProvider instanceof WikimediaProvider) {
-      knowledgePromise = wikiProvider.getKnowledge(query, signal).catch(() => null);
+      tasks.push(
+        wikiProvider
+          .getKnowledge(query, signal)
+          .catch(() => null)
+          .then((k) => { knowledgePanel = k; scheduleEmit(); })
+      );
     }
   }
 
-  const settled = await Promise.all([
-    Promise.all(searchPromises.map((p) =>
-      Promise.race([p, new Promise<ProviderSearchResponse>((resolve) => setTimeout(() => resolve({ results: [], hasMore: false }), category === 'maps' ? 12000 : MAX_WAIT))])
-    )),
-    knowledgePromise,
-  ]);
-  const [responses, knowledgePanel] = settled;
+  await Promise.all(tasks);
+  if (timer) clearTimeout(timer);
 
-  const allResults: SearchResult[] = [];
-  const allSuggestions: string[] = [];
-  let totalResults = 0;
-  let anyHasMore = false;
-
-  for (const res of responses) {
-    allResults.push(...res.results);
-    totalResults += res.totalResults ?? res.results.length;
-    if (res.hasMore) anyHasMore = true;
-    if (res.suggestions) allSuggestions.push(...res.suggestions);
-  }
-
-  const deduplicated = deduplicateResults(allResults);
-  const rankedAll = rankResults(deduplicated, query);
-  const ranked = category === 'all' ? rankedAll : interleaveBySource(rankedAll);
-
-  const displayed = ranked.slice(0, pageLimit);
-  const hasMore = ranked.length > pageLimit || anyHasMore;
-
-  const searchTime = Math.round(performance.now() - start);
-  const uniqueSuggestions = [...new Set(allSuggestions)].slice(0, 8);
-
-  const result: OrchestratorResult = {
-    results: displayed,
-    knowledgePanel: knowledgePanel ?? undefined,
-    totalResults: Math.max(totalResults, ranked.length),
-    searchTime,
-    suggestions: uniqueSuggestions,
-    hasMore,
-  };
+  const result = assemble();
 
   // A cancelled search only has whatever the fastest providers returned: never cache that.
-  if (displayed.length > 0 && !signal?.aborted) {
-    setCache(query, category, page, {
-      results: displayed,
-      knowledgePanel: knowledgePanel ?? undefined,
-      totalResults: Math.max(totalResults, ranked.length),
-      searchTime,
-      suggestions: uniqueSuggestions,
-      hasMore,
-    }, filters);
+  if (result.results.length > 0 && !signal?.aborted) {
+    const { fromCache: _unused, ...entry } = result;
+    void _unused;
+    setCache(query, category, page, entry, filters);
   }
 
   return result;

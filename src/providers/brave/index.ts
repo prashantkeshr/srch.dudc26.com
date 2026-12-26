@@ -48,7 +48,6 @@ export class BraveSearchProvider implements SearchProvider {
           category,
           source: 'brave',
           sourceName: 'Brave Search',
-          favicon: `https://www.google.com/s2/favicons?domain=${new URL(itemUrl).hostname}&sz=32`,
           relevanceScore: 0.6 - i * 0.03,
           isLocal: false,
           isSponsored: false,

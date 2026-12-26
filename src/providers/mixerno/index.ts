@@ -48,7 +48,6 @@ export class MixernoProvider implements SearchProvider {
           category: category === 'news' ? 'news' : 'all',
           source: 'mixerno',
           sourceName: 'Qwant',
-          favicon: `https://www.google.com/s2/favicons?domain=${displayUrl}&sz=32`,
           relevanceScore: 0.58 - i * 0.02,
           publishedAt: item.date ? new Date(item.date as string).toISOString() : undefined,
           isLocal: false,

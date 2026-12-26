@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
-import { getFaviconUrl, type Shortcut } from '../../hooks/useHomeSettings';
+import { getFaviconUrl, safeIcon, type Shortcut } from '../../hooks/useHomeSettings';
 
 interface Props {
   shortcuts: Shortcut[];
@@ -121,7 +121,7 @@ export function AppDrawer({ shortcuts, onAdd, onRemove }: Props) {
 
 function DrawerIcon({ shortcut }: { shortcut: Shortcut }) {
   const [failed, setFailed] = useState(false);
-  const faviconUrl = shortcut.icon || getFaviconUrl(shortcut.url, 32);
+  const faviconUrl = safeIcon(shortcut.icon) || getFaviconUrl(shortcut.url, 32);
   const letter = shortcut.name.charAt(0).toUpperCase();
 
   if (failed || !faviconUrl) {

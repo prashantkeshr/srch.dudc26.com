@@ -36,7 +36,6 @@ export class GdeltProvider implements SearchProvider {
       thumbnailUrl: a.socialimage || undefined,
       imageUrl: a.socialimage || undefined,
       publishedAt: parseSeen(a.seendate),
-      favicon: `https://www.google.com/s2/favicons?domain=${a.domain}&sz=32`,
       relevanceScore: 0.66 - i * 0.015,
       qualityScore: 0.5,
       isLocal: false,

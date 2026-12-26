@@ -23,7 +23,8 @@ export function WebResult({ result, query, focused }: WebResultProps) {
   const pathSegments = url?.pathname.split('/').filter(Boolean).slice(0, 2) ?? [];
   const breadcrumb = pathSegments.length > 0 ? ` › ${pathSegments.join(' › ')}` : '';
 
-  const favicon = result.favicon ?? (result.url ? `https://www.google.com/s2/favicons?domain=${domain}&sz=32` : undefined);
+  // Only icons a provider already served from its own API host; never a third-party favicon service.
+  const favicon = result.favicon && !result.favicon.includes('google.com/s2/favicons') ? result.favicon : undefined;
 
   const faviconFallback = (
     <span className="w-7 h-7 rounded-full bg-gradient-to-br from-[var(--color-blue-600)] to-[var(--color-cyan-500)] flex items-center justify-center shrink-0">

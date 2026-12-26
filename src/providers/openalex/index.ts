@@ -31,7 +31,6 @@ export class OpenAlexProvider implements SearchProvider {
         category: 'all',
         source: 'openalex',
         sourceName: 'OpenAlex',
-        favicon: 'https://www.google.com/s2/favicons?domain=openalex.org&sz=32',
         publishedAt: w.publication_year ? `${w.publication_year}-01-01` : undefined,
         relevanceScore: 0.56 - i * 0.02,
         qualityScore: Math.min(1, Math.log10(1 + cites) / 4),

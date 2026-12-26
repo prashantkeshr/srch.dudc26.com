@@ -43,11 +43,11 @@ export function ResultsPage() {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const instantAnswer = useMemo(() => (q && validCat === 'all') ? getInstantAnswer(q) : null, [q, validCat]);
 
-  const { results, isLoading, error, knowledgePanel, totalResults, searchTime, fromCache, suggestions, hasMore, search, loadMore } = useSearch();
+  const { query: searchedQuery, results, isLoading, error, knowledgePanel, totalResults, searchTime, fromCache, suggestions, hasMore, search, loadMore } = useSearch();
   useInfiniteScroll(() => {}, false);
   const { toggleTheme } = useTheme();
   const [focusedResult, setFocusedResult] = useState(-1);
-  const media = useMediaPreview(q, validCat === 'all');
+  const media = useMediaPreview(q, validCat === 'all' && !isLoading && results.length > 0 && searchedQuery === q);
 
   usePageTitle(q, validCat);
   usePageMeta({

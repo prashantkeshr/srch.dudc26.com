@@ -33,13 +33,13 @@
   --shadow-xl: 0 8px 24px rgba(0, 0, 0, 0.12);
   --shadow-search: 0 4px 20px rgba(0, 0, 0, 0.08);
   --shadow-search-focus: 0 4px 24px rgba(37, 99, 235, 0.15);
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-clock: "Outfit", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-elegant: "Playfair Display", Georgia, serif;
-  --font-script: "Dancing Script", cursive;
-  --font-modern: "Space Grotesk", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-brand: "Black Ops One", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans", "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-clock: "Outfit Variable", "Outfit", "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-elegant: "Playfair Display Variable", "Playfair Display", Georgia, serif;
+  --font-script: "Dancing Script Variable", "Dancing Script", cursive;
+  --font-modern: "Space Grotesk", "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-brand: "Black Ops One", "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
