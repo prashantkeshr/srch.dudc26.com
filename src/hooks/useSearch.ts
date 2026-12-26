@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import type { SearchState, SearchCategory, SearchFilters } from '../types/search';
-import { orchestrateSearch } from '../engines/orchestration/orchestrator';
+import { orchestrateSearch, normalizeUrl } from '../engines/orchestration/orchestrator';
 import { providerRegistry } from '../providers/registry';
 import { SearXNGProvider } from '../providers/searxng';
 import { WikimediaProvider } from '../providers/wikimedia';
@@ -25,7 +25,6 @@ import { WiktionaryProvider } from '../providers/wiktionary';
 import { AskUbuntuProvider } from '../providers/askubuntu';
 import { WikiquoteProvider } from '../providers/wikiquote';
 import { WikibooksProvider } from '../providers/wikibooks';
-import { CurrentsProvider } from '../providers/currents';
 import { OpenLibraryProvider } from '../providers/openlibrary';
 import { SemanticScholarProvider } from '../providers/semanticscholar';
 import { DevToProvider } from '../providers/devto';
@@ -79,7 +78,6 @@ function initProviders() {
   providerRegistry.register(new AskUbuntuProvider());
   providerRegistry.register(new WikiquoteProvider());
   providerRegistry.register(new WikibooksProvider());
-  providerRegistry.register(new CurrentsProvider());
   providerRegistry.register(new OpenLibraryProvider());
   providerRegistry.register(new SemanticScholarProvider());
   providerRegistry.register(new DevToProvider());
@@ -168,18 +166,40 @@ export function useSearch() {
 
       if (controller.signal.aborted) return;
 
-      setState((prev) => ({
-        ...prev,
-        results: page === 1 ? result.results : [...prev.results, ...result.results],
-        knowledgePanel: result.knowledgePanel ?? prev.knowledgePanel,
-        totalResults: result.totalResults,
-        searchTime: result.searchTime,
-        fromCache: result.fromCache,
-        suggestions: result.suggestions,
-        hasMore: result.hasMore,
-        isLoading: false,
-        page,
-      }));
+      setState((prev) => {
+        if (page === 1) {
+          return {
+            ...prev,
+            results: result.results,
+            knowledgePanel: result.knowledgePanel ?? prev.knowledgePanel,
+            totalResults: result.totalResults,
+            searchTime: result.searchTime,
+            fromCache: result.fromCache,
+            suggestions: result.suggestions,
+            hasMore: result.hasMore,
+            isLoading: false,
+            page,
+          };
+        }
+        // Later pages: drop anything already shown (same page or same id); if a page adds
+        // nothing new there is no point offering "Show more" again.
+        const seenUrls = new Set(prev.results.map((r) => (r.url ? normalizeUrl(r.url) : r.id)));
+        const seenIds = new Set(prev.results.map((r) => r.id));
+        const fresh = result.results.filter((r) => {
+          const key = r.url ? normalizeUrl(r.url) : r.id;
+          return !seenUrls.has(key) && !seenIds.has(r.id);
+        });
+        return {
+          ...prev,
+          results: [...prev.results, ...fresh],
+          totalResults: result.totalResults,
+          searchTime: result.searchTime,
+          fromCache: result.fromCache,
+          hasMore: fresh.length > 0 && result.hasMore,
+          isLoading: false,
+          page,
+        };
+      });
     } catch (err) {
       if ((err as Error).name === 'AbortError') return;
       setState((prev) => ({

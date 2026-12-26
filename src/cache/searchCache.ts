@@ -23,7 +23,7 @@ function filterSignature(filters?: SearchFilters): string {
   return entries.length ? JSON.stringify(entries) : '';
 }
 
-function buildKey(query: string, category: SearchCategory, page: number, filters?: SearchFilters): string {
+export function buildKey(query: string, category: SearchCategory, page: number, filters?: SearchFilters): string {
   return `${query.toLowerCase().trim()}::${category}::${page}::${filterSignature(filters)}`;
 }
 

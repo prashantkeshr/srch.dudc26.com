@@ -134,7 +134,7 @@ export async function orchestrateSearch(
 
 // Media tabs: round-robin across sources (best result of each first) so one big
 // source cannot crowd out the rest. Rank order is preserved inside each source.
-function interleaveBySource(ranked: SearchResult[]): SearchResult[] {
+export function interleaveBySource(ranked: SearchResult[]): SearchResult[] {
   const buckets = new Map<string, SearchResult[]>();
   for (const r of ranked) {
     const list = buckets.get(r.source);
@@ -148,7 +148,7 @@ function interleaveBySource(ranked: SearchResult[]): SearchResult[] {
   return out;
 }
 
-function deduplicateResults(results: SearchResult[]): SearchResult[] {
+export function deduplicateResults(results: SearchResult[]): SearchResult[] {
   const seen = new Map<string, SearchResult>();
   const sources = new Map<string, Set<string>>();
   for (const r of results) {
@@ -166,16 +166,24 @@ function deduplicateResults(results: SearchResult[]): SearchResult[] {
   });
 }
 
-function normalizeUrl(url: string): string {
+const TRACKING_PARAM = /^(utm_|fbclid$|gclid$|msclkid$|mc_|ref$|ref_src$|source$|igshid$)/i;
+
+export function normalizeUrl(url: string): string {
   try {
     const u = new URL(url);
-    return `${u.hostname}${u.pathname}`.replace(/\/$/, '').toLowerCase();
+    // Keep meaningful query strings (watch?v=..., ?id=...) so distinct pages are not merged,
+    // but drop tracking parameters so the same page is.
+    const params = [...u.searchParams.entries()]
+      .filter(([k]) => !TRACKING_PARAM.test(k))
+      .sort(([a], [b]) => a.localeCompare(b));
+    const query = params.length ? `?${params.map(([k, v]) => `${k}=${v}`).join('&')}` : '';
+    return `${u.hostname.replace(/^www\./, '')}${u.pathname}`.replace(/\/$/, '').toLowerCase() + query.toLowerCase();
   } catch {
     return url.toLowerCase();
   }
 }
 
-function rankResults(results: SearchResult[], query: string): SearchResult[] {
+export function rankResults(results: SearchResult[], query: string): SearchResult[] {
   const queryLower = query.toLowerCase();
   const queryTerms = queryLower.split(/\s+/).filter(Boolean);
   const clicks = loadClicks();
