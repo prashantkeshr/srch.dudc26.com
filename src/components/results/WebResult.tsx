@@ -33,7 +33,7 @@ export function WebResult({ result, query, focused }: WebResultProps) {
   );
 
   return (
-    <article className={`group pb-7 ${focused ? 'pl-4 border-l-[3px] border-[var(--color-blue-600)] bg-[var(--bg-secondary)]/50 -ml-4 rounded-r-xl' : ''}`}>
+    <article aria-current={focused ? 'true' : undefined} className={`group pb-7 ${focused ? 'pl-4 border-l-[3px] border-[var(--color-blue-600)] bg-[var(--bg-secondary)]/50 -ml-4 rounded-r-xl' : ''}`}>
       {/* Site info row */}
       <div className="flex items-center gap-3 mb-2">
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -45,6 +45,8 @@ export function WebResult({ result, query, focused }: WebResultProps) {
                 width={18}
                 height={18}
                 className="rounded-sm"
+                loading="lazy"
+                decoding="async"
                 onError={() => setFaviconError(true)}
               />
             </div>

@@ -8,7 +8,7 @@ export function SearchMeta({ totalResults, searchTime, fromCache }: SearchMetaPr
   if (!totalResults && !searchTime) return null;
 
   return (
-    <div className="text-xs text-[var(--text-tertiary)] mb-3 flex items-center gap-2">
+    <div role="status" aria-live="polite" className="text-xs text-[var(--text-tertiary)] mb-3 flex items-center gap-2">
       {totalResults != null && <span>About {totalResults.toLocaleString()} results</span>}
       {searchTime != null && <span>({(searchTime / 1000).toFixed(2)} seconds)</span>}
       {fromCache && (

@@ -34,6 +34,7 @@ export function MapResults({ results }: MapResultsProps) {
     const map = L.map(elRef.current, { zoomControl: true, attributionControl: true }).setView([20, 0], 2);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19,
+      referrerPolicy: 'origin',
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors',
     }).addTo(map);
     mapRef.current = map;

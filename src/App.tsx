@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, type ComponentType } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { MobileNav } from './components/navigation/MobileNav';
@@ -6,11 +6,28 @@ import { PWAInstallPrompt } from './components/home/PWAInstallPrompt';
 import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
+// After a new deploy, an open tab can ask for a page chunk that no longer exists.
+// Reload once to pick up the new build instead of showing a broken page.
+function lazyPage<T extends ComponentType<any>>(load: () => Promise<{ default: T }>) {
+  return lazy(() =>
+    load().catch((err) => {
+      const flag = 'dhurta-chunk-reload';
+      if (!sessionStorage.getItem(flag)) {
+        sessionStorage.setItem(flag, '1');
+        window.location.reload();
+        return new Promise<{ default: T }>(() => {});
+      }
+      sessionStorage.removeItem(flag);
+      throw err;
+    })
+  );
+}
+
 // Heavy pages load on demand so the homepage stays small and fast.
-const ResultsPage = lazy(() => import('./pages/ResultsPage').then((m) => ({ default: m.ResultsPage })));
-const SettingsPage = lazy(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
-const BookmarksPage = lazy(() => import('./pages/BookmarksPage').then((m) => ({ default: m.BookmarksPage })));
-const GoPage = lazy(() => import('./pages/GoPage').then((m) => ({ default: m.GoPage })));
+const ResultsPage = lazyPage(() => import('./pages/ResultsPage').then((m) => ({ default: m.ResultsPage })));
+const SettingsPage = lazyPage(() => import('./pages/SettingsPage').then((m) => ({ default: m.SettingsPage })));
+const BookmarksPage = lazyPage(() => import('./pages/BookmarksPage').then((m) => ({ default: m.BookmarksPage })));
+const GoPage = lazyPage(() => import('./pages/GoPage').then((m) => ({ default: m.GoPage })));
 
 function PageFallback() {
   return (
