@@ -37,7 +37,7 @@ const STORAGE_KEY = 'dhurta-home-settings';
 
 const DHURTA_ICON = '/dhurta-icon.png';
 
-function appFavicon(url: string, size = 64): string {
+function appFavicon(url: string): string {
   try {
     const { hostname, protocol } = new URL(url);
     return `${protocol}//${hostname}/favicon.ico`;
@@ -121,7 +121,7 @@ function save(s: HomeSettings) {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch {}
 }
 
-export function getFaviconUrl(url: string, size = 64): string {
+export function getFaviconUrl(url: string, _size = 64): string {
   try {
     const { hostname, protocol } = new URL(url);
     return `${protocol}//${hostname}/favicon.ico`;
